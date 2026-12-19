@@ -74,8 +74,15 @@ local function flushLedger(sync)
         for j = i, math.min(i + 49, #rows) do
             local r = rows[j]
             marks[#marks + 1] = '(?, ?, ?, ?, ?, ?, ?)'
-            params[#params + 1], params[#params + 2], params[#params + 3], params[#params + 4] = r.kind, r.account, r.amount, r.source
-            params[#params + 5], params[#params + 6], params[#params + 7] = r.reason, r.citizenid, r.created
+            -- One value per statement with a running index: several #params in one assignment can leave holes.
+            local n = #params
+            params[n + 1] = r.kind
+            params[n + 2] = r.account
+            params[n + 3] = r.amount
+            params[n + 4] = r.source
+            params[n + 5] = r.reason or ''
+            params[n + 6] = r.citizenid or ''
+            params[n + 7] = r.created or os.time()
         end
         local sql = 'INSERT INTO rsg_economy_ledger (kind, account, amount, source, reason, citizenid, created) VALUES ' .. table.concat(marks, ', ')
         if sync then MySQL.insert.await(sql, params) else MySQL.insert(sql, params) end
