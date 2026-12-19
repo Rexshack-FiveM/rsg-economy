@@ -1,0 +1,6 @@
+{
+  "payroll_paid": "Ziua salariului: $%s virați în contul tău (taxă $%s)",
+  "payroll_empty": "Trezoreria nu poate plăti salarii acum",
+  "err_no_perm": "Nu ai permisiunea",
+  "economy_summary": "Trezorerie $%s | Prețuri x%s | Taxă pe vânzări %s%% | Impozit pe venit %s%%"
+}

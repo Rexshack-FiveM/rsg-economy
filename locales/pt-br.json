@@ -1,0 +1,6 @@
+{
+  "payroll_paid": "Dia de pagamento: $%s depositados no seu banco (imposto $%s)",
+  "payroll_empty": "O tesouro não pode pagar salários agora",
+  "err_no_perm": "Você não tem permissão",
+  "economy_summary": "Tesouro $%s | Preços x%s | Imposto sobre vendas %s%% | Imposto de renda %s%%"
+}

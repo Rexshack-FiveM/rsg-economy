@@ -1,0 +1,6 @@
+{
+  "payroll_paid": "Día de pago: $%s ingresados en tu banco (impuesto $%s)",
+  "payroll_empty": "La tesorería no puede pagar sueldos ahora",
+  "err_no_perm": "No tienes permiso",
+  "economy_summary": "Tesorería $%s | Precios x%s | IVA %s%% | Impuesto sobre la renta %s%%"
+}

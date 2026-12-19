@@ -1,0 +1,6 @@
+{
+  "payroll_paid": "Betaaldag: $%s op je bankrekening gestort (belasting $%s)",
+  "payroll_empty": "De schatkist kan nu geen lonen betalen",
+  "err_no_perm": "Je hebt geen toestemming",
+  "economy_summary": "Schatkist $%s | Prijzen x%s | Omzetbelasting %s%% | Inkomstenbelasting %s%%"
+}

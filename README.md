@@ -1,0 +1,26 @@
+# rsg-economy
+Economy for the whole RSG FiveM framework (GTA V Enhanced): prices, taxes, fees, payroll, a treasury and a money ledger. Everything is server side and can be changed live from the rsg-admin Economy tab.
+
+## Features
+- **Prices**: one global multiplier plus a multiplier each for shops, taxi fares and services. Item demand raises the price of items that sell a lot and falls back over time.
+- **Sales tax**: included in shop and service prices. The tax part goes to the treasury.
+- **Fees**: percentage fee (with a minimum and maximum) on phone transfers and optionally on bank withdrawals. Fees go to the treasury.
+- **Payroll**: every 15 minutes online characters are paid by job and grade, minus income tax. Mode `printed` creates the wage money (only the tax goes to the treasury); mode `treasury` pays wages from the treasury.
+- **Treasury**: a balance kept in the database; admins can add or remove money.
+- **Ledger**: every money change with its reason and resource, so you can see how much money was created and removed. Kept for 30 days.
+- 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
+
+## Install
+1. Put `rsg-economy` in `resources` and add `ensure rsg-economy` after `rsg-core` in server.cfg. Tables are created automatically; `sql/rsg-economy.sql` can be imported by hand.
+2. Other resources use it through `@rsg-core/shared/economy.lua` and keep working when rsg-economy is not started.
+3. Defaults that change gameplay: 5% sales tax inside shop and service prices, 1% phone transfer fee, 10% income tax on wages and wage payments. Change them in `shared/config.lua` or live in the admin panel.
+
+## Commands
+`/economy` (ACE `rsg.admin`, or the console) shows the treasury, multiplier and taxes.
+
+## Discord log
+Uses the shared webhook system of rsg-core, channel `economy`. Set `set rsg_webhook_economy "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Logged: setting changes, treasury changes (`Config.LogTreasury`) and every payday (`Config.LogPayroll`).
+
+## Support
+- https://buymeacoffee.com/rexshack
+- https://rexshack.tebex.store

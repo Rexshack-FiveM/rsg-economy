@@ -1,0 +1,6 @@
+{
+  "payroll_paid": "Dzień wypłaty: $%s wpłynęło na twoje konto (podatek $%s)",
+  "payroll_empty": "Skarb nie może teraz wypłacać pensji",
+  "err_no_perm": "Nie masz uprawnień",
+  "economy_summary": "Skarb $%s | Ceny x%s | Podatek od sprzedaży %s%% | Podatek dochodowy %s%%"
+}

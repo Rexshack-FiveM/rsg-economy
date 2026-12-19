@@ -1,0 +1,6 @@
+{
+  "payroll_paid": "Zahltag: $%s auf dein Bankkonto überwiesen (Steuer $%s)",
+  "payroll_empty": "Die Staatskasse kann gerade keine Löhne zahlen",
+  "err_no_perm": "Dir fehlt die Berechtigung",
+  "economy_summary": "Staatskasse $%s | Preise x%s | Umsatzsteuer %s%% | Einkommensteuer %s%%"
+}

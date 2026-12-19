@@ -1,0 +1,6 @@
+{
+  "payroll_paid": "Jour de paie : $%s versés sur ton compte (taxe $%s)",
+  "payroll_empty": "Le trésor ne peut pas payer les salaires pour le moment",
+  "err_no_perm": "Vous n'avez pas la permission",
+  "economy_summary": "Trésor $%s | Prix x%s | Taxe de vente %s%% | Impôt sur le revenu %s%%"
+}
