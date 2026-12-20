@@ -8,6 +8,7 @@ Economy for the whole RSG FiveM framework (GTA V Enhanced): prices, taxes, fees,
 - **Payroll**: every 15 minutes online characters are paid by job and grade, minus income tax. Mode `printed` creates the wage money (only the tax goes to the treasury); mode `treasury` pays wages from the treasury.
 - **Treasury**: a balance kept in the database; admins can add or remove money.
 - **Ledger**: every money change with its reason and resource, so you can see how much money was created and removed. Kept for 30 days.
+- **Statistics**: graphs in the rsg-admin Economy tab (money created and removed, money in circulation, treasury over time). A snapshot is saved every 15 minutes and kept for 90 days (`Config.History`).
 - 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
 
 ## Install

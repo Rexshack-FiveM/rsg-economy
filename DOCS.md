@@ -15,6 +15,7 @@
 | `GetSettings()`, `SetSetting(key, value, by)` | Read or change settings; returns `true` or `false, errorKey`. |
 | `AdjustTreasury(delta, reason, by)` | Admin change; returns `true` or `false, errorKey`. |
 | `GetLedger(limit, offset)`, `GetOverview(hours)` | Recent transactions; money supply, money created and removed. |
+| `GetStats(hours)` | Data for the graphs: money created and removed per time bucket (1 hour up to 24 h, 6 hours up to 7 days, 1 day above) from the ledger, and the saved snapshots (at most about 120 points). |
 
 ## Using it from a resource
 Add `'@rsg-core/shared/economy.lua'` to `server_scripts`, then use the global `Economy` with the same function names (`Price`, `Collect`, `Fee`, `Deposit`, `Demand`, `Treasury`). When rsg-economy is not started it returns the base price, a zero fee and does nothing. Always pass a `reason` to `AddMoney` / `RemoveMoney`: `shop:<id>`, `fare:taxi`, `service:<name>`, `fee:<kind>`, `payroll`, `admin`. Reasons starting with `transfer` or `refund` are neutral (cash and bank moves, player transfers and refunds) and do not count as money created or removed.
@@ -22,8 +23,11 @@ Add `'@rsg-core/shared/economy.lua'` to `server_scripts`, then use the global `E
 ## Payroll
 Config `Payroll.Wages[job][grade]` (amount paid each payday). Players without a wage entry get `Payroll.Default`. Income tax goes to the treasury. In `treasury` mode an empty treasury means no wage and the player is told.
 
+## Graph data
+`Config.History`: `Enabled`, `IntervalMinutes` (default 15), `KeepDays` (default 90). The money flow graph needs no snapshots; the circulation and treasury graphs start filling after the first snapshot (30 seconds after start), so they have no history from before the update. Circulation is read from saved characters, so it lags a few minutes.
+
 ## Database
-`rsg_economy_state` (settings and treasury), `rsg_economy_demand` (item demand) and `rsg_economy_ledger` (money changes, deleted after `Ledger.KeepDays`). Money supply is read from saved characters, so it can be a few minutes behind.
+`rsg_economy_state` (settings and treasury), `rsg_economy_demand` (item demand) and `rsg_economy_ledger` (money changes, deleted after `Ledger.KeepDays`) and `rsg_economy_history` (a snapshot of money in circulation and the treasury every `History.IntervalMinutes`, deleted after `History.KeepDays`; used by the graphs). Money supply is read from saved characters, so it can be a few minutes behind.
 
 ## Discord log
 Channel `economy`: `set rsg_webhook_economy "<url>"`. Setting changes (admin level), treasury changes, paydays. Switches: `Config.LogTreasury`, `Config.LogPayroll`.

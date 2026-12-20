@@ -44,6 +44,8 @@ MySQL.ready(function()
             id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, kind VARCHAR(3) NOT NULL, account VARCHAR(12) NOT NULL, amount BIGINT NOT NULL,
             source VARCHAR(60) NOT NULL, reason VARCHAR(60) NOT NULL, citizenid VARCHAR(12) NOT NULL, created INT NOT NULL,
             KEY created (created), KEY source (source))]])
+        MySQL.query.await([[CREATE TABLE IF NOT EXISTS rsg_economy_history (
+            created INT NOT NULL PRIMARY KEY, cash BIGINT NOT NULL, bank BIGINT NOT NULL, treasury BIGINT NOT NULL, characters INT NOT NULL)]])
     end
     local hadTreasury = false
     for _, row in ipairs(MySQL.query.await('SELECT name, value FROM rsg_economy_state') or {}) do
@@ -60,6 +62,9 @@ MySQL.ready(function()
     end
     if Config.Ledger.KeepDays > 0 then
         MySQL.update('DELETE FROM rsg_economy_ledger WHERE created < ?', { os.time() - Config.Ledger.KeepDays * 86400 })
+    end
+    if Config.History.KeepDays > 0 then
+        pcall(MySQL.update.await, 'DELETE FROM rsg_economy_history WHERE created < ?', { os.time() - Config.History.KeepDays * 86400 })
     end
     ready = true
 end)
@@ -285,6 +290,54 @@ exports('GetOverview', function(hours)
         if #list < 10 then list[#list + 1] = { source = r.source, reason = r.reason, total = tonumber(r.total) or 0, count = tonumber(r.n) or 0 } end
     end
     return { supply = supply(), settings = exports[GetCurrentResourceName()]:GetSettings(), created = created, removed = removed, hours = hours }
+end)
+
+-- Statistics for the graphs: money created and removed per time bucket (from the ledger) and the saved snapshots.
+exports('GetStats', function(hours)
+    flushLedger(true)
+    hours = clamp(math.tointeger(hours) or 24, 1, 720)
+    local bucket = hours <= 24 and 3600 or (hours <= 168 and 21600 or 86400)
+    local now = os.time()
+    local since = now - hours * 3600
+    local extra, np = neutralSql()
+    local params = { bucket, bucket, since }
+    for _, p in ipairs(np) do params[#params + 1] = p end
+    local rows = MySQL.query.await("SELECT FLOOR(created / ?) * ? AS b, kind, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra
+        .. ' GROUP BY b, kind', params) or {}
+    local by = {}
+    for _, r in ipairs(rows) do
+        local b = math.tointeger(tonumber(r.b))
+        if b then
+            by[b] = by[b] or { created = 0, removed = 0 }
+            if r.kind == 'in' then by[b].created = tonumber(r.total) or 0 else by[b].removed = tonumber(r.total) or 0 end
+        end
+    end
+    local flow = {}
+    for b = math.floor(since / bucket) * bucket, now, bucket do
+        local v = by[b] or { created = 0, removed = 0 }
+        flow[#flow + 1] = { t = b, created = v.created, removed = v.removed }
+    end
+    local snaps = MySQL.query.await('SELECT created, cash, bank, treasury FROM rsg_economy_history WHERE created >= ? ORDER BY created', { since }) or {}
+    local step = math.max(1, math.ceil(#snaps / 120)) -- at most about 120 points
+    local history = {}
+    for i = 1, #snaps, step do
+        local s = snaps[i]
+        history[#history + 1] = { t = s.created, cash = tonumber(s.cash) or 0, bank = tonumber(s.bank) or 0, treasury = tonumber(s.treasury) or 0 }
+    end
+    return { hours = hours, bucket = bucket, flow = flow, history = history, interval = Config.History.IntervalMinutes }
+end)
+
+-- Saves money in circulation and the treasury now and then, for the graphs.
+CreateThread(function()
+    if not Config.History.Enabled then return end
+    while not ready do Wait(500) end
+    Wait(30000)
+    while true do
+        local s = supply()
+        pcall(MySQL.update.await, 'INSERT INTO rsg_economy_history (created, cash, bank, treasury, characters) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE cash = VALUES(cash), bank = VALUES(bank), treasury = VALUES(treasury), characters = VALUES(characters)',
+            { os.time(), s.cash, s.bank, treasury, s.characters })
+        Wait(math.max(1, Config.History.IntervalMinutes) * 60000)
+    end
 end)
 
 RegisterCommand('economy', function(src)

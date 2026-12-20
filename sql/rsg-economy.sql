@@ -18,3 +18,10 @@ CREATE TABLE IF NOT EXISTS rsg_economy_ledger (
     KEY created (created),
     KEY source (source)
 );
+CREATE TABLE IF NOT EXISTS rsg_economy_history (
+    created INT NOT NULL PRIMARY KEY,
+    cash BIGINT NOT NULL,
+    bank BIGINT NOT NULL,
+    treasury BIGINT NOT NULL,
+    characters INT NOT NULL
+);

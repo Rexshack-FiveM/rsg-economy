@@ -54,6 +54,14 @@ Config.Ledger = {
     MinAmount = 1, -- do not record changes smaller than this
 }
 
+-- Snapshots for the graphs in the rsg-admin Economy tab: money in circulation and the treasury over time.
+-- The money flow graph uses the ledger and needs no snapshots.
+Config.History = {
+    Enabled = true,
+    IntervalMinutes = 15,
+    KeepDays = 90,
+}
+
 -- Discord log (rsg-core webhook channel "economy").
 Config.LogPayroll = true -- one entry for each payday
 Config.LogTreasury = true -- treasury changes made by admins
