@@ -1,6 +1,5 @@
 {
   "payroll_paid": "給料日: 銀行口座に $%s が振り込まれました(税金 $%s)",
   "payroll_empty": "現在、国庫は給料を支払えません",
-  "err_no_perm": "権限がありません",
   "economy_summary": "国庫 $%s | 価格 x%s | 売上税 %s%% | 所得税 %s%%"
 }

@@ -1,6 +1,5 @@
 {
   "payroll_paid": "Payday: $%s paid to your bank (tax $%s)",
   "payroll_empty": "The treasury cannot pay wages right now",
-  "err_no_perm": "You do not have permission",
   "economy_summary": "Treasury $%s | Prices x%s | Sales tax %s%% | Income tax %s%%"
 }

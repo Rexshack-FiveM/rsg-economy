@@ -1,5 +1,3 @@
-local core = exports['rsg-core']
-
 -- Live values. Admins change them from rsg-admin; they are saved in rsg_economy_state.
 local V = {
     multiplier = Config.Multiplier, cat_shop = Config.Categories.shop or 1.0, cat_fare = Config.Categories.fare or 1.0, cat_service = Config.Categories.service or 1.0,
@@ -23,13 +21,6 @@ local function round(n, places)
 end
 
 local function clamp(n, lo, hi) return math.max(lo, math.min(hi, n)) end
-
-local function neutral(reason)
-    for _, p in ipairs(Config.Neutral) do
-        if reason:sub(1, #p) == p then return true end
-    end
-    return false
-end
 
 ---------------------------------------------------------------- database
 local function saveState(name, value)
@@ -127,9 +118,8 @@ AddEventHandler('onResourceStop', function(name)
 end)
 
 -- Every money change in the framework comes through here, with the reason and resource rsg-core recorded.
-AddEventHandler('rsg-core:server:moneyChanged', function(src, account, _, amount, reason, by)
-    local d = core:GetPlayerData(src)
-    record(amount > 0 and 'in' or 'out', account, math.abs(amount), by, reason, d and d.citizenid)
+AddEventHandler('rsg-core:server:moneyChanged', function(src, account, _, amount, reason, by, citizenid)
+    record(amount > 0 and 'in' or 'out', account, math.abs(amount), by, reason, citizenid)
 end)
 
 ---------------------------------------------------------------- prices, taxes and fees

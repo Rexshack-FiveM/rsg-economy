@@ -35,3 +35,6 @@ Channel `economy`: `set rsg_webhook_economy "<url>"`. Setting changes (admin lev
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
+
+## Changes in 1.1.1
+- The ledger takes the citizen id from the `moneyChanged` event instead of copying the player record; removed unused code and the locale key `err_no_perm`.
