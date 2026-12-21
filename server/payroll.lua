@@ -21,11 +21,11 @@ local function payday()
                 if net > 0 then
                     if fromTreasury and not E.withdraw(net, 'payroll', 'rsg-economy') then
                         skipped = skipped + 1
-                        TriggerClientEvent('rsg-core:client:notify', src, L('payroll_empty'))
+                        exports['rsg-core']:Notify(src, { description = L('payroll_empty'), type = 'warn', icon = 'money' })
                     elseif core:AddMoney(src, Config.Payroll.Account, net, 'payroll') then
                         if not fromTreasury and tax > 0 then E.deposit(tax, 'income tax', 'rsg-economy') end
                         paid, gross, taxTotal = paid + 1, gross + wage, taxTotal + tax
-                        TriggerClientEvent('rsg-core:client:notify', src, L('payroll_paid', net, tax))
+                        exports['rsg-core']:Notify(src, { description = L('payroll_paid', net, tax), type = 'success', icon = 'money' })
                     elseif fromTreasury then
                         E.deposit(net, 'payroll returned', 'rsg-economy') -- the player could not receive it
                     end

@@ -333,7 +333,7 @@ end)
 RegisterCommand('economy', function(src)
     if src ~= 0 and not IsPlayerAceAllowed(src, Config.Ace) then return end
     local msg = L('economy_summary', treasury, V.multiplier, V.tax_sales, V.tax_income)
-    if src == 0 then print('[rsg-economy] ' .. msg) else TriggerClientEvent('rsg-core:client:notify', src, msg) end
+    if src == 0 then print('[rsg-economy] ' .. msg) else exports['rsg-core']:Notify(src, msg, 'info') end
 end, false)
 
 -- Exposed to payroll.lua.

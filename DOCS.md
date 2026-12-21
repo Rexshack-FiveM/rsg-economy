@@ -38,3 +38,6 @@ Channel `economy`: `set rsg_webhook_economy "<url>"`. Setting changes (admin lev
 
 ## Changes in 1.1.1
 - The ledger takes the citizen id from the `moneyChanged` event instead of copying the player record; removed unused code and the locale key `err_no_perm`.
+
+## Notifications (1.2.0)
+Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.
