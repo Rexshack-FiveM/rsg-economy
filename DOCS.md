@@ -77,3 +77,6 @@ Documentation only. Money from rsg-securityvan uses the fare multiplier and appe
 
 ## 1.2.12: car theft to order
 Documentation only. Money from rsg-cartheft uses the fare multiplier and appears in the ledger as `crime:cartheft`.
+
+## 1.2.13: drinks and tips
+Documentation only. In rsg-business, guests pay `service:bar_drink` (drinks, with the service multiplier and tax) and `service:club_tip` (money thrown on stage). The owner's part is counted again as `business:bar` when it is taken from the safe.
