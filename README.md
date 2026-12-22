@@ -37,3 +37,6 @@ Added a wage for the job `pizza` to `Config.Payroll.Wages`. Deliveries, tips and
 
 ## 1.2.3: tow truck driver wage
 Added a wage for the job `tow` to `Config.Payroll.Wages`. Pay and bonuses from rsg-tow use the fare multiplier and appear in the ledger as `job:tow`.
+
+## 1.2.4: player owned businesses
+Documentation only. Money from rsg-business appears in the ledger as `shop:business` (bought), `service:business_upgrade`, `business:bar` (earnings taken from the safe), `job:bar` (pay for a supply run) and `refund:business` (sold back). The price of a bar follows the shop multiplier and tax, its income the fare multiplier.
