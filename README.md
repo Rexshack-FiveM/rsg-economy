@@ -52,3 +52,15 @@ Documentation only. Pay from rsg-medic uses the fare multiplier and appears in t
 
 ## 1.2.8: garbage collector wage
 Added a wage for the job `garbage` to `Config.Payroll.Wages`. Pay from rsg-garbage uses the fare multiplier and appears in the ledger as `job:garbage` (rounds, achievements and prizes) and `job:garbage_scrap` (finds sold).
+
+## 1.2.9: store robberies
+Documentation only. Money from rsg-storerobbery uses the fare multiplier and appears in the ledger as `crime:storerobbery`.
+
+## 1.2.10: street dealers
+Documentation only. Money from rsg-streetdealer uses the fare multiplier and appears in the ledger as `crime:streetdealer`.
+
+## 1.2.11: security vans
+Documentation only. Money from rsg-securityvan uses the fare multiplier and appears in the ledger as `crime:securityvan`. Sticky bombs are sold with the shop multiplier like everything at Ammu-Nation.
+
+## 1.2.12: car theft to order
+Documentation only. Money from rsg-cartheft uses the fare multiplier and appears in the ledger as `crime:cartheft`.
