@@ -46,3 +46,6 @@ Added a wage for the job `salvage` to `Config.Payroll.Wages`. Pay from rsg-salva
 
 ## 1.2.6: stash house raids
 Documentation only. Money from rsg-stashhouse uses the fare multiplier and appears in the ledger as `crime:stashhouse`.
+
+## 1.2.7: medic job
+Documentation only. Pay from rsg-medic uses the fare multiplier and appears in the ledger as `job:medic`. The wage stays under `ambulance` in `Config.Payroll.Wages`.
