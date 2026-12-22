@@ -47,3 +47,6 @@ Added a wage for the job `taxi` to `Config.Payroll.Wages`. Fares and tips from r
 
 ## 1.2.2: pizza rider wage
 Added a wage for the job `pizza` to `Config.Payroll.Wages`. Deliveries, tips and bonuses from rsg-pizza use the fare multiplier and appear in the ledger as `job:pizza`.
+
+## 1.2.3: tow truck driver wage
+Added a wage for the job `tow` to `Config.Payroll.Wages`. Pay and bonuses from rsg-tow use the fare multiplier and appear in the ledger as `job:tow`.
