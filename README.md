@@ -49,3 +49,6 @@ Documentation only. Money from rsg-stashhouse uses the fare multiplier and appea
 
 ## 1.2.7: medic job
 Documentation only. Pay from rsg-medic uses the fare multiplier and appears in the ledger as `job:medic`. The wage stays under `ambulance` in `Config.Payroll.Wages`.
+
+## 1.2.8: garbage collector wage
+Added a wage for the job `garbage` to `Config.Payroll.Wages`. Pay from rsg-garbage uses the fare multiplier and appears in the ledger as `job:garbage` (rounds, achievements and prizes) and `job:garbage_scrap` (finds sold).

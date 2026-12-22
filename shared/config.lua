@@ -44,6 +44,7 @@ Config.Payroll = {
         pizza = { [0] = 25 }, -- riders earn most of their money from deliveries (rsg-pizza)
         tow = { [0] = 25 }, -- drivers earn most of their money from towing (rsg-tow)
         salvage = { [0] = 25 }, -- divers earn most of their money from salvage (rsg-salvage)
+        garbage = { [0] = 25 }, -- collectors earn most of their money from rounds (rsg-garbage)
     },
 }
 
