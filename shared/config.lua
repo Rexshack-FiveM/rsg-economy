@@ -40,6 +40,7 @@ Config.Payroll = {
         unemployed = { [0] = 25 },
         police = { [0] = 60, [1] = 90, [2] = 140 },
         ambulance = { [0] = 55, [1] = 85, [2] = 130 },
+        taxi = { [0] = 25 }, -- drivers earn most of their money from fares (rsg-taxi)
     },
 }
 

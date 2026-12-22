@@ -28,3 +28,6 @@ Uses the shared webhook system of rsg-core, channel `economy`. Set `set rsg_webh
 
 ## Notifications (1.2.0)
 Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.
+
+## 1.2.1: taxi driver wage
+Added a wage for the job `taxi` to `Config.Payroll.Wages`. Fares and tips from rsg-taxi appear in the ledger as `job:taxi`.
