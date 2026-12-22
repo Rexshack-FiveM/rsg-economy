@@ -56,3 +56,6 @@ Documentation only. Money from rsg-business appears in the ledger as `shop:busin
 
 ## 1.2.5: salvage diver wage
 Added a wage for the job `salvage` to `Config.Payroll.Wages`. Pay from rsg-salvage uses the fare multiplier and appears in the ledger as `job:salvage`.
+
+## 1.2.6: stash house raids
+Documentation only. Money from rsg-stashhouse uses the fare multiplier and appears in the ledger as `crime:stashhouse`.
