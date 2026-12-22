@@ -44,3 +44,6 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 ## 1.2.1: taxi driver wage
 Added a wage for the job `taxi` to `Config.Payroll.Wages`. Fares and tips from rsg-taxi appear in the ledger as `job:taxi`.
+
+## 1.2.2: pizza rider wage
+Added a wage for the job `pizza` to `Config.Payroll.Wages`. Deliveries, tips and bonuses from rsg-pizza use the fare multiplier and appear in the ledger as `job:pizza`.
