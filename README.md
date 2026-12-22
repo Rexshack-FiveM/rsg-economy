@@ -67,3 +67,6 @@ Documentation only. Money from rsg-cartheft uses the fare multiplier and appears
 
 ## 1.2.13: drinks and tips
 Documentation only. In rsg-business, guests pay `service:bar_drink` (drinks, with the service multiplier and tax) and `service:club_tip` (money thrown on stage). The owner's part is counted again as `business:bar` when it is taken from the safe.
+
+## 1.2.14: casino heist
+Documentation only. Money from rsg-casinoheist uses the fare multiplier and appears in the ledger as `crime:casinoheist`, and what the crew pays for the plan as `crime:casinoheist_plan`.
