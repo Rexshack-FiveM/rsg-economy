@@ -53,3 +53,6 @@ Added a wage for the job `tow` to `Config.Payroll.Wages`. Pay and bonuses from r
 
 ## 1.2.4: player owned businesses
 Documentation only. Money from rsg-business appears in the ledger as `shop:business` (bought), `service:business_upgrade`, `business:bar` (earnings taken from the safe), `job:bar` (pay for a supply run) and `refund:business` (sold back). The price of a bar follows the shop multiplier and tax, its income the fare multiplier.
+
+## 1.2.5: salvage diver wage
+Added a wage for the job `salvage` to `Config.Payroll.Wages`. Pay from rsg-salvage uses the fare multiplier and appears in the ledger as `job:salvage`.
