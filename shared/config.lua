@@ -45,6 +45,7 @@ Config.Payroll = {
         tow = { [0] = 25 }, -- drivers earn most of their money from towing (rsg-tow)
         salvage = { [0] = 25 }, -- divers earn most of their money from salvage (rsg-salvage)
         garbage = { [0] = 25 }, -- collectors earn most of their money from rounds (rsg-garbage)
+        mechanic = { [0] = 25 }, -- mechanics earn most of their money from repairs (rsg-mechanic)
     },
 }
 

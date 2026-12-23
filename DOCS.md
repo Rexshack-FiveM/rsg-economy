@@ -92,3 +92,6 @@ Documentation only. Money from rsg-paletoheist uses the fare multiplier and appe
 
 ## 1.2.17: car customs
 Documentation only. Money from rsg-customs uses the service multiplier and tax and appears in the ledger as `service:customs`, `service:repair`, `service:carwash` and `refund:customs`.
+
+## 1.2.18: mechanic job
+Wage for the `mechanic` job (`Config.Payroll.Wages`, 25). What customers pay in rsg-mechanic uses the service multiplier and tax and appears in the ledger as `service:repair`. What mechanics earn appears as `job:mechanic`; breakdowns and workshop cars use the fare multiplier.
