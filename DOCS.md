@@ -101,3 +101,6 @@ Wage for the `mechanic` job (`Config.Payroll.Wages`, 25). What customers pay in 
 
 ## 1.2.19: police job
 Documentation only. Pay from rsg-police uses the fare multiplier and appears in the ledger as `job:police`. Fines use the fare multiplier too, appear as `fine:police` and go to the treasury. The wage stays under `police` in `Config.Payroll.Wages`.
+
+## 1.2.21: housing and estate agents
+Wages for the `realestate` job: 25, 35 and 50. In the ledger: homes bought from the agency are `shop:housing` (shop multiplier and tax), rent is `service:rent` (service multiplier and tax), homes sold back are `sale:housing`, and what estate agents earn is `job:realestate`. Sales between players and the commission on them (`transfer:housing`, `transfer:commission`) only move money and are not counted.

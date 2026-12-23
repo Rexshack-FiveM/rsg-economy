@@ -46,6 +46,7 @@ Config.Payroll = {
         salvage = { [0] = 25, [1] = 35, [2] = 50 }, -- divers earn most of their money from salvage (rsg-salvage)
         garbage = { [0] = 25, [1] = 35, [2] = 50 }, -- collectors earn most of their money from rounds (rsg-garbage)
         mechanic = { [0] = 25, [1] = 35, [2] = 50 }, -- mechanics earn most of their money from repairs (rsg-mechanic)
+        realestate = { [0] = 25, [1] = 35, [2] = 50 }, -- estate agents earn most of their money from viewings and commission (rsg-realestate)
     },
 }
 
