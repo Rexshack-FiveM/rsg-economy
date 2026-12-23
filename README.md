@@ -82,3 +82,6 @@ Documentation only. Money from rsg-customs uses the service multiplier and tax a
 
 ## 1.2.18: mechanic job
 Wage for the `mechanic` job (`Config.Payroll.Wages`, 25). What customers pay in rsg-mechanic uses the service multiplier and tax and appears in the ledger as `service:repair`. What mechanics earn appears as `job:mechanic`; breakdowns and workshop cars use the fare multiplier.
+
+## 1.2.19: police job
+Documentation only. Pay from rsg-police uses the fare multiplier and appears in the ledger as `job:police`. Fines use the fare multiplier too, appear as `fine:police` and go to the treasury. The wage stays under `police` in `Config.Payroll.Wages`.

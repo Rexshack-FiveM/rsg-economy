@@ -18,7 +18,7 @@
 | `GetStats(hours)` | Data for the graphs: money created and removed per time bucket (1 hour up to 24 h, 6 hours up to 7 days, 1 day above) from the ledger, and the saved snapshots (at most about 120 points). |
 
 ## Using it from a resource
-Add `'@rsg-core/shared/economy.lua'` to `server_scripts`, then use the global `Economy` with the same function names (`Price`, `Collect`, `Fee`, `Deposit`, `Demand`, `Treasury`). When rsg-economy is not started it returns the base price, a zero fee and does nothing. Always pass a `reason` to `AddMoney` / `RemoveMoney`: `shop:<id>`, `fare:taxi`, `service:<name>`, `fee:<kind>`, `payroll`, `job:<name>` (pay for work done, such as `job:taxi`), `business:<kind>` (earnings of a player owned business, such as `business:bar`), `admin`, `loan:disburse`, `loan:repayment`. Reasons starting with `transfer` or `refund` are neutral (cash and bank moves, player transfers and refunds) and do not count as money created or removed.
+Add `'@rsg-core/shared/economy.lua'` to `server_scripts`, then use the global `Economy` with the same function names (`Price`, `Collect`, `Fee`, `Deposit`, `Demand`, `Treasury`). When rsg-economy is not started it returns the base price, a zero fee and does nothing. Always pass a `reason` to `AddMoney` / `RemoveMoney`: `shop:<id>`, `fare:taxi`, `service:<name>`, `fee:<kind>`, `payroll`, `job:<name>` (pay for work done, such as `job:taxi`), `fine:<name>` (fines, such as `fine:police`), `business:<kind>` (earnings of a player owned business, such as `business:bar`), `admin`, `loan:disburse`, `loan:repayment`. Reasons starting with `transfer` or `refund` are neutral (cash and bank moves, player transfers and refunds) and do not count as money created or removed.
 
 ## Payroll
 Config `Payroll.Wages[job][grade]` (amount paid each payday). Players without a wage entry get `Payroll.Default`. Income tax goes to the treasury. In `treasury` mode an empty treasury means no wage and the player is told.
@@ -95,3 +95,6 @@ Documentation only. Money from rsg-customs uses the service multiplier and tax a
 
 ## 1.2.18: mechanic job
 Wage for the `mechanic` job (`Config.Payroll.Wages`, 25). What customers pay in rsg-mechanic uses the service multiplier and tax and appears in the ledger as `service:repair`. What mechanics earn appears as `job:mechanic`; breakdowns and workshop cars use the fare multiplier.
+
+## 1.2.19: police job
+Documentation only. Pay from rsg-police uses the fare multiplier and appears in the ledger as `job:police`. Fines use the fare multiplier too, appear as `fine:police` and go to the treasury. The wage stays under `police` in `Config.Payroll.Wages`.
