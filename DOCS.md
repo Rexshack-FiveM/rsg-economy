@@ -89,3 +89,6 @@ Documentation only. Money from rsg-jewelheist uses the fare multiplier and appea
 
 ## 1.2.16: Paleto Bay bank heist
 Documentation only. Money from rsg-paletoheist uses the fare multiplier and appears in the ledger as `crime:paletoheist`.
+
+## 1.2.17: car customs
+Documentation only. Money from rsg-customs uses the service multiplier and tax and appears in the ledger as `service:customs`, `service:repair`, `service:carwash` and `refund:customs`.
