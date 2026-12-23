@@ -104,3 +104,6 @@ Documentation only. Pay from rsg-police uses the fare multiplier and appears in 
 
 ## 1.2.21: housing and estate agents
 Wages for the `realestate` job: 25, 35 and 50. In the ledger: homes bought from the agency are `shop:housing` (shop multiplier and tax), or `shop:housing_mortgage` for the deposit and the payments of a mortgage, rent is `service:rent` (service multiplier and tax), homes sold back are `sale:housing`, and what estate agents earn is `job:realestate`. Sales between players and the commission on them (`transfer:housing`, `transfer:commission`) only move money and are not counted.
+
+## 1.2.22: drug labs
+Documentation only. rsg-drugs uses the shop multiplier for labs and supplies (`shop:druglab`, `shop:druglab_supplies`), the service multiplier for upgrades (`service:druglab_upgrade`) and the fare multiplier for the pay of a raid (`job:police`). Money for a lab that is sold back is `refund:druglab`.
