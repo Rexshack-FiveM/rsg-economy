@@ -40,12 +40,12 @@ Config.Payroll = {
         unemployed = { [0] = 25 },
         police = { [0] = 60, [1] = 90, [2] = 140 },
         ambulance = { [0] = 55, [1] = 85, [2] = 130 },
-        taxi = { [0] = 25 }, -- drivers earn most of their money from fares (rsg-taxi)
-        pizza = { [0] = 25 }, -- riders earn most of their money from deliveries (rsg-pizza)
-        tow = { [0] = 25 }, -- drivers earn most of their money from towing (rsg-tow)
-        salvage = { [0] = 25 }, -- divers earn most of their money from salvage (rsg-salvage)
-        garbage = { [0] = 25 }, -- collectors earn most of their money from rounds (rsg-garbage)
-        mechanic = { [0] = 25 }, -- mechanics earn most of their money from repairs (rsg-mechanic)
+        taxi = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from fares (rsg-taxi)
+        pizza = { [0] = 25, [1] = 35, [2] = 50 }, -- riders earn most of their money from deliveries (rsg-pizza)
+        tow = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from towing (rsg-tow)
+        salvage = { [0] = 25, [1] = 35, [2] = 50 }, -- divers earn most of their money from salvage (rsg-salvage)
+        garbage = { [0] = 25, [1] = 35, [2] = 50 }, -- collectors earn most of their money from rounds (rsg-garbage)
+        mechanic = { [0] = 25, [1] = 35, [2] = 50 }, -- mechanics earn most of their money from repairs (rsg-mechanic)
     },
 }
 

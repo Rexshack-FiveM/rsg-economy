@@ -22,6 +22,9 @@ Economy for the whole RSG FiveM framework (GTA V Enhanced): prices, taxes, fees,
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `economy`. Set `set rsg_webhook_economy "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Logged: setting changes, treasury changes (`Config.LogTreasury`) and every payday (`Config.LogPayroll`).
 
+## 1.2.20: job ranks
+Wages for the new ranks of `taxi`, `pizza`, `tow`, `salvage`, `garbage` and `mechanic`: 25, 35 and 50. rsg-jobcentre reads the treasury to decide how many positions each job has; it does not take money from it.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

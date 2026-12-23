@@ -32,6 +32,9 @@ Config `Payroll.Wages[job][grade]` (amount paid each payday). Players without a 
 ## Discord log
 Channel `economy`: `set rsg_webhook_economy "<url>"`. Setting changes (admin level), treasury changes, paydays. Switches: `Config.LogTreasury`, `Config.LogPayroll`.
 
+## 1.2.20: job ranks
+Wages for the new ranks of `taxi`, `pizza`, `tow`, `salvage`, `garbage` and `mechanic`: 25, 35 and 50. rsg-jobcentre reads the treasury to decide how many positions each job has; it does not take money from it.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
