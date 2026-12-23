@@ -73,3 +73,6 @@ Documentation only. Money from rsg-casinoheist uses the fare multiplier and appe
 
 ## 1.2.15: jewel store heist
 Documentation only. Money from rsg-jewelheist uses the fare multiplier and appears in the ledger as `crime:jewelheist`.
+
+## 1.2.16: Paleto Bay bank heist
+Documentation only. Money from rsg-paletoheist uses the fare multiplier and appears in the ledger as `crime:paletoheist`.
