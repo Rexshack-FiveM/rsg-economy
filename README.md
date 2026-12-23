@@ -70,3 +70,6 @@ Documentation only. In rsg-business, guests pay `service:bar_drink` (drinks, wit
 
 ## 1.2.14: casino heist
 Documentation only. Money from rsg-casinoheist uses the fare multiplier and appears in the ledger as `crime:casinoheist`, and what the crew pays for the plan as `crime:casinoheist_plan`.
+
+## 1.2.15: jewel store heist
+Documentation only. Money from rsg-jewelheist uses the fare multiplier and appears in the ledger as `crime:jewelheist`.
