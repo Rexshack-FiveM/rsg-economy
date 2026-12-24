@@ -35,6 +35,9 @@ Channel `economy`: `set rsg_webhook_economy "<url>"`. Setting changes (admin lev
 ## 1.2.20: job ranks
 Wages for the new ranks of `taxi`, `pizza`, `tow`, `salvage`, `garbage` and `mechanic`: 25, 35 and 50. rsg-jobcentre reads the treasury to decide how many positions each job has; it does not take money from it.
 
+## 1.2.24: offline characters
+Money that staff give or take from an offline character in rsg-admin is in the ledger too, with the reason `admin`.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

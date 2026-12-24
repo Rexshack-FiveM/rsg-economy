@@ -121,6 +121,10 @@ end)
 AddEventHandler('rsg-core:server:moneyChanged', function(src, account, _, amount, reason, by, citizenid)
     record(amount > 0 and 'in' or 'out', account, math.abs(amount), by, reason, citizenid)
 end)
+-- Staff changed the money of a character nobody is playing (rsg-core 2.18.0).
+AddEventHandler('rsg-core:server:offlineMoneyChanged', function(citizenid, account, amount, reason, by)
+    record(amount > 0 and 'in' or 'out', account, math.abs(amount), by, reason, citizenid)
+end)
 
 ---------------------------------------------------------------- prices, taxes and fees
 local function price(category, base, item)
