@@ -107,3 +107,6 @@ Wages for the `realestate` job: 25, 35 and 50. In the ledger: homes bought from 
 
 ## 1.2.22: drug labs
 Documentation only. rsg-drugs uses the shop multiplier for labs and supplies (`shop:druglab`, `shop:druglab_supplies`), the service multiplier for upgrades (`service:druglab_upgrade`) and the fare multiplier for the pay of a raid (`job:police`). Money for a lab that is sold back is `refund:druglab`.
+
+## 1.2.23: nightclubs
+Documentation only. Money from rsg-nightclubs appears in the ledger as `shop:nightclub` (bought), `service:nightclub_upgrade` (upgrades and looks), `service:nightclub_entry` and `service:nightclub_drink` (what guests pay), `business:nightclub` (taken from the safe), `job:nightclub` (pay for posters) and `refund:nightclub` (sold back). Buying follows the shop multiplier and tax, looks, upgrades and drinks the service multiplier and tax, and the income the fare multiplier.
