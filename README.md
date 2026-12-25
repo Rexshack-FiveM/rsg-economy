@@ -97,3 +97,6 @@ Documentation only. rsg-drugs uses the shop multiplier for labs and supplies (`s
 
 ## 1.2.23: nightclubs
 Documentation only. Money from rsg-nightclubs appears in the ledger as `shop:nightclub` (bought), `service:nightclub_upgrade` (upgrades and looks), `service:nightclub_entry` and `service:nightclub_drink` (what guests pay), `business:nightclub` (taken from the safe), `job:nightclub` (pay for posters) and `refund:nightclub` (sold back). Buying follows the shop multiplier and tax, looks, upgrades and drinks the service multiplier and tax, and the income the fare multiplier.
+
+## 1.2.25: hunting
+Documentation only. In rsg-hunting the catch uses the fare multiplier (`job:hunting`), the shop at the camp the shop multiplier and tax (`shop:hunting`), and the licence the service multiplier and tax (`service:hunting_licence`).
