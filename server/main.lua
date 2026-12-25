@@ -248,7 +248,7 @@ end)
 -- Money that belongs to players but is not in their cash or bank: savings, company accounts, bank vaults, payments waiting for
 -- somebody to come online, and cash in stashes, trunks and houses. The tables belong to other resources, so only those that exist are read.
 local HELD = {
-    rsg_banking_accounts = 'savings', rsg_banking_company = 'balance', rsg_banking_banks = 'vault', rsg_banking_pending = 'amount', rsg_housing_payouts = 'amount',
+    rsg_banking_accounts = 'savings', rsg_banking_company = 'balance', rsg_banking_banks = 'vault', rsg_banking_pending = 'amount', rsg_housing_payouts = 'amount', rsg_gangs = 'bank',
 }
 local function heldNow()
     local names, marks = {}, {}
