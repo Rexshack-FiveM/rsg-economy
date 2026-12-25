@@ -27,6 +27,9 @@ Uses the shared webhook system of rsg-core, channel `economy`. Set `set rsg_webh
 ## 1.2.20: job ranks
 Wages for the new ranks of `taxi`, `pizza`, `tow`, `salvage`, `garbage` and `mechanic`: 25, 35 and 50. rsg-jobcentre reads the treasury to decide how many positions each job has; it does not take money from it.
 
+## 1.4.7: garages
+Documentation only. rsg-garages uses the service multiplier and tax: `service:garage` (taking a car out) and `service:impound` (the impound lot). A car that could not be made is paid back as `refund:garage` or `refund:impound`. Without rsg-garages the dealership still charges `shop:dealership` for a lost car.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

@@ -67,6 +67,9 @@ Money that staff give or take from an offline character in rsg-admin is in the l
 ## 1.4.0: automatic balance
 New: `Config.Auto`, the table `rsg_economy_auto` (made on start, also in `sql/rsg-economy.sql`) and the exports `GetAuto` and `AutoAction`. The panel needs rsg-admin 1.11.0. Pay changes only after staff approve a suggestion or choose automatic.
 
+## 1.4.7: garages
+Documentation only. rsg-garages uses the service multiplier and tax: `service:garage` (taking a car out) and `service:impound` (the impound lot). A car that could not be made is paid back as `refund:garage` or `refund:impound`. Without rsg-garages the dealership still charges `shop:dealership` for a lost car.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
