@@ -18,7 +18,7 @@
 | `GetStats(hours)` | Data for the graphs: money created and removed per time bucket (1 hour up to 24 h, 6 hours up to 7 days, 1 day above) from the ledger, and the saved snapshots (at most about 120 points). |
 
 ## Using it from a resource
-Add `'@rsg-core/shared/economy.lua'` to `server_scripts`, then use the global `Economy` with the same function names (`Price`, `Collect`, `Fee`, `Deposit`, `Demand`, `Treasury`). When rsg-economy is not started it returns the base price, a zero fee and does nothing. Always pass a `reason` to `AddMoney` / `RemoveMoney`: `shop:<id>`, `fare:taxi`, `service:<name>`, `fee:<kind>`, `payroll`, `job:<name>` (pay for work done, such as `job:taxi`), `fine:<name>` (fines, such as `fine:police`), `business:<kind>` (earnings of a player owned business, such as `business:bar`), `admin`, `loan:disburse`, `loan:repayment`. Reasons starting with `transfer` or `refund` are neutral (cash and bank moves, player transfers and refunds) and do not count as money created or removed.
+Add `'@rsg-core/shared/economy.lua'` to `server_scripts`, then use the global `Economy` with the same function names (`Price`, `Collect`, `Fee`, `Deposit`, `Demand`, `Treasury`). When rsg-economy is not started it returns the base price, a zero fee and does nothing. Always pass a `reason` to `AddMoney` / `RemoveMoney`: `shop:<id>`, `fare:taxi`, `service:<name>`, `fee:<kind>`, `payroll`, `job:<name>` (pay for work done, such as `job:taxi`), `fine:<name>` (fines, such as `fine:police`), `business:<kind>` (earnings of a player owned business, such as `business:bar`), `admin`, `loan:disburse`, `loan:repayment`. Reasons starting with `transfer` are neutral (cash and bank moves, player transfers) and do not count as money created or removed. Reasons starting with `refund` (`Config.Refund`) lower the money removed: use them only to give back a payment that was counted, and `transfer:<name>_back` for one that was neutral. For money that appears or disappears outside the cash and bank of an online player, trigger the server event `rsg-core:server:offlineMoneyChanged (citizenid or '', 'cash' or 'bank', amount, reason, resource)` with a negative amount when it is gone.
 
 ## Payroll
 Config `Payroll.Wages[job][grade]` (amount paid each payday). Players without a wage entry get `Payroll.Default`. Income tax goes to the treasury. In `treasury` mode an empty treasury means no wage and the player is told.
@@ -26,17 +26,46 @@ Config `Payroll.Wages[job][grade]` (amount paid each payday). Players without a 
 ## Graph data
 `Config.History`: `Enabled`, `IntervalMinutes` (default 15), `KeepDays` (default 90). The money flow graph needs no snapshots; the circulation and treasury graphs start filling after the first snapshot (30 seconds after start), so they have no history from before the update. Circulation is read from saved characters, so it lags a few minutes.
 
+## Balance check
+`Config.Watch` looks every `EveryMinutes` at the last `Hours` in the ledger and warns on Discord and in the server console. It never changes a price or a wage (the automatic balance below can).
+- **Too much new money**: more than `MaxRatio` dollars created for every dollar removed. **Money is disappearing**: fewer than `MinRatio`. Both only when at least `MinCreated` was created or removed.
+- **A character earns very fast**: more than `PlayerHour` of new money in the last 60 minutes, without the reasons in `IgnoreReasons`. Chips bought at the casino come off what it paid out.
+- The same warning is not repeated within `RepeatHours`.
+
+The limits are a starting point: let the server run for a week, look at the Economy tab, and set them around what is normal there.
+
+`GetOverview` returns `watch = { min, max }` and `supply.held`: savings, company accounts, bank vaults, payments waiting for somebody to come online, and cash in saved stashes (refreshed every 5 minutes, only from tables that exist). It is not part of `cash` and `bank`.
+
+## Automatic balance
+`Config.Auto`, file `server/auto.lua`. Modes: `off`, `suggest` (staff approve every change; the default) and `auto` (changes are made at once). The mode chosen in the panel is saved and wins over the config.
+1. Once every 24 hours (also over restarts) it adds up money created and removed in the last `Days`, without `IgnoreReasons`. `Check now` in the panel does it at once.
+2. **It waits** until `MinPlayers` characters earned money on `MinDays` different days and `MinMoney` moved, and while one character has more than `MaxShare` of all earnings.
+3. **It pauses** when one character got more than `PlayerHour` within one hour, with an alert on Discord. Staff look into it and press Resume; what happened before that moment is not held against anybody again.
+4. Above `MaxRatio` it lowers the pay that is furthest above its `target`, or raises shop prices when no pay is too high. Below `MinRatio` it does the opposite. One change of `Step` a day, never more than `MaxTotal` from what you set.
+5. A change that staff dismissed or undid is not suggested again for `RefusedDays`. Locked pay and prices are left as they are.
+
+**Pay per hour is an estimate.** The ledger has payments, not hours worked: every block of `minutes` with a payment counts as worked, and the median of the characters is used. Set `minutes` and `target` for each source in `Config.Auto.Sources`.
+
+The changes are factors on top of your settings: `Price('fare', ...)` is multiplied by the factor of the resource that asks, `Price('shop', ...)` by the factor `shop`. Mode `off` leaves them out at once. A resource that uses `fare` for something a player pays passes `'cost'` as the item, so it does not follow the pay (police fines, the plan of the casino heist, the AI taxi). A new job is added with a line in `Sources`; its money must have its own reason and come from its own resource.
+
+Not changed by it: wages, services, taxes, fees, the income of bars and nightclubs, casino games, and single items.
+
+Exports: `GetAuto()` (state for the panel) and `AutoAction(action, value, by)` with `mode`, `check`, `resume`, `approve`, `dismiss`, `undo`, `lock` or `reset`; returns `true` or `false, errorKey`.
+
 ## Database
-`rsg_economy_state` (settings and treasury), `rsg_economy_demand` (item demand) and `rsg_economy_ledger` (money changes, deleted after `Ledger.KeepDays`) and `rsg_economy_history` (a snapshot of money in circulation and the treasury every `History.IntervalMinutes`, deleted after `History.KeepDays`; used by the graphs). Money supply is read from saved characters, so it can be a few minutes behind.
+`rsg_economy_auto` (suggestions and changes of the automatic balance), `rsg_economy_state` (settings and treasury), `rsg_economy_demand` (item demand) and `rsg_economy_ledger` (money changes, deleted after `Ledger.KeepDays`) and `rsg_economy_history` (a snapshot of money in circulation, stored money and the treasury every `History.IntervalMinutes`, deleted after `History.KeepDays`; used by the graphs). Money supply is read from saved characters, so it can be a few minutes behind.
 
 ## Discord log
-Channel `economy`: `set rsg_webhook_economy "<url>"`. Setting changes (admin level), treasury changes, paydays. Switches: `Config.LogTreasury`, `Config.LogPayroll`.
+Channel `economy`: `set rsg_webhook_economy "<url>"`. Setting changes (admin level), treasury changes, paydays, warnings of the balance check (`Config.Watch`), and everything the automatic balance suggests, changes or pauses for. Switches: `Config.LogTreasury`, `Config.LogPayroll`.
 
 ## 1.2.20: job ranks
 Wages for the new ranks of `taxi`, `pizza`, `tow`, `salvage`, `garbage` and `mechanic`: 25, 35 and 50. rsg-jobcentre reads the treasury to decide how many positions each job has; it does not take money from it.
 
 ## 1.2.24: offline characters
 Money that staff give or take from an offline character in rsg-admin is in the ledger too, with the reason `admin`.
+
+## 1.4.0: automatic balance
+New: `Config.Auto`, the table `rsg_economy_auto` (made on start, also in `sql/rsg-economy.sql`) and the exports `GetAuto` and `AutoAction`. The panel needs rsg-admin 1.11.0. Pay changes only after staff approve a suggestion or choose automatic.
 
 ## Support
 - https://buymeacoffee.com/rexshack
@@ -79,7 +108,7 @@ Documentation only. Money from rsg-storerobbery uses the fare multiplier and app
 Documentation only. Money from rsg-streetdealer uses the fare multiplier and appears in the ledger as `crime:streetdealer`.
 
 ## 1.2.11: security vans
-Documentation only. Money from rsg-securityvan uses the fare multiplier and appears in the ledger as `crime:securityvan`. Sticky bombs are sold with the shop multiplier like everything at Ammu-Nation.
+Documentation only. Money from rsg-securityvan uses the fare multiplier and appears in the ledger as `crime:securityvan`. Sticky bombs are sold with the shop multiplier.
 
 ## 1.2.12: car theft to order
 Documentation only. Money from rsg-cartheft uses the fare multiplier and appears in the ledger as `crime:cartheft`.
@@ -116,3 +145,22 @@ Documentation only. Money from rsg-nightclubs appears in the ledger as `shop:nig
 
 ## 1.2.25: hunting
 Documentation only. In rsg-hunting the catch uses the fare multiplier (`job:hunting`), the shop at the camp the shop multiplier and tax (`shop:hunting`), and the licence the service multiplier and tax (`service:hunting_licence`).
+
+## 1.3.0: complete ledger and balance check
+- New: the balance check (see above) and stored money (`held`), with the new column `held` in `rsg_economy_history`. It is added on start; with `Config.AutoDatabase = false` run `sql/update-1.3.0.sql` once.
+- Refunds lower the money removed instead of being ignored, so a sale that was taken back no longer counts as spent.
+- Now in the ledger: casino chips (`casino:chips`, `casino:cashout`, `casino:payout`), the money of new and deleted characters (`character:start`, `character:deleted`), interest (`bank:interest`), cash made or removed as an item (`item`), and cash lost with a drop (`lost:drop`).
+- Needs rsg-core 2.18.3, rsg-casino 1.23.5, rsg-banking 2.1.1, rsg-housing 1.1.4, rsg-inventory 2.14.1, rsg-phone 1.12.1 and rsg-taxi 1.7.2 for all of it.
+- Entries from before the update keep their old reasons, so the figures are only complete after a day (or 7 or 30, for the longer views).
+
+## 1.4.1: chop shop
+Money from rsg-chopshop uses the fare multiplier and appears in the ledger as `crime:chopshop`. It is in the automatic balance (`Config.Auto.Sources`).
+
+## 1.4.2: weapons plant
+Documentation only. rsg-weaponplant uses `shop:weaponplant` (buying the plant, and state supplies at the desks), `service:weaponplant_upgrade`, `service:weapon_licence`, `shop:weaponplant_materials`, `fee:armory` (officers), `business:weaponplant` (export) and `business:weaponplant_police` (paid from the treasury). What buyers pay for goods of the plant goes to its safe as `transfer:weaponplant`, after sales tax. Like bars and nightclubs it is not in the automatic balance.
+
+## 1.4.3: import and export company
+Documentation only. rsg-importexport uses `shop:importexport` (buying the company), `shop:importexport_goods` (imports, from the safe), `service:importexport_upgrade`, `service:importexport_courier` (couriers, from the safe), `business:importexport` (exports) and `business:importexport_lost` (money of an order whose owner is gone). What customers pay goes to its safe as `transfer:importexport`, after sales tax, and what players get for their goods is `transfer:importexport_sale`. Like bars, nightclubs and the weapons plant it is not in the automatic balance.
+
+## 1.4.4: fixes
+- The warning about a character who earns very fast no longer counts what an owner takes out of a business (`business:`) and savings interest (`bank:interest`), the same as the automatic balance.

@@ -23,5 +23,18 @@ CREATE TABLE IF NOT EXISTS rsg_economy_history (
     cash BIGINT NOT NULL,
     bank BIGINT NOT NULL,
     treasury BIGINT NOT NULL,
-    characters INT NOT NULL
+    characters INT NOT NULL,
+    held BIGINT NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS rsg_economy_auto (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    created INT NOT NULL,
+    name VARCHAR(40) NOT NULL,
+    old DOUBLE NOT NULL,
+    new DOUBLE NOT NULL,
+    status VARCHAR(10) NOT NULL,
+    info VARCHAR(255) NOT NULL,
+    changed INT NOT NULL,
+    who VARCHAR(60) NOT NULL DEFAULT '',
+    KEY status (status)
 );

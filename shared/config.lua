@@ -51,8 +51,12 @@ Config.Payroll = {
 }
 
 -- Money moves whose reason starts with one of these are not counted as money created or removed in the statistics
--- (moving cash to the bank, giving money to another player, refunds).
-Config.Neutral = { 'transfer', 'refund' }
+-- (moving cash to the bank, giving money to another player).
+Config.Neutral = { 'transfer' }
+-- Money paid back. It lowers the money removed, because the purchase before it was counted there.
+Config.Refund = 'refund'
+
+Config.CashItem = 'money' -- the cash item of rsg-inventory (its Config.CashItem), to count cash kept in stashes; false when it is not used
 
 Config.Ledger = {
     Enabled = true, -- record every money change (who, how much, which resource, why)
@@ -67,6 +71,65 @@ Config.History = {
     Enabled = true,
     IntervalMinutes = 15,
     KeepDays = 90,
+}
+
+-- Balance check: compares the money created with the money removed and warns on Discord (channel "economy") and in the server
+-- console. It changes nothing by itself (Config.Auto below can).
+Config.Watch = {
+    Enabled = true,
+    EveryMinutes = 60,       -- how often it looks
+    Hours = 24,              -- the time it looks back
+    MinCreated = 50000,      -- no warning about the balance while less than this was created in that time (a quiet server)
+    MaxRatio = 3.0,          -- warn when more than this many dollars were created for every dollar removed
+    MinRatio = 0.5,          -- warn when fewer than this were: players are getting poorer
+    PlayerHour = 15000,      -- warn when one character got more new money than this in the last 60 minutes (0: never)
+    IgnoreReasons = { 'admin', 'loan:disburse', 'refund', 'character', 'sale:housing', 'business:', 'bank:interest' }, -- not counted for one character (starts with)
+    RepeatHours = 12,        -- the same warning again after this long at the earliest
+}
+
+-- Automatic balance: once a day it compares money created with money removed over the last days, and changes one thing a little:
+-- the pay that is furthest from its target or, when no pay is, the shop prices. Staff use it in rsg-admin > Economy.
+Config.Auto = {
+    Mode = 'suggest',        -- until staff change it in the panel. 'off', 'suggest': staff approve every change, 'auto': changes are made at once
+    Days = 7,                -- the days it looks back
+    Step = 0.02,             -- one change: 2%. There is at most one change a day
+    MaxTotal = 0.20,         -- never further than 20% from the pay and prices you set
+    MinRatio = 0.8,          -- below this many dollars created for every dollar removed, players are getting poorer
+    MaxRatio = 1.5,          -- above this, too much new money comes in
+    MinPlayers = 5,          -- it does nothing until this many characters earned money in those days,
+    MinDays = 5,             -- on this many different days,
+    MinMoney = 100000,       -- and this much was created or removed
+    MaxShare = 0.35,         -- it does nothing while one character has more than this part of all money earned
+    PlayerHour = 15000,      -- it pauses, and tells you, when one character got more than this within an hour: possibly an exploit
+    IgnoreReasons = { 'admin', 'loan:', 'character' }, -- not counted in the balance (starts with)
+    SuspectIgnore = { 'sale:housing', 'business:', 'bank:interest' }, -- also not counted for PlayerHour
+    Tolerance = 0.10,        -- pay within 10% of its target is left alone
+    SourcePlayers = 3,       -- pay is only judged when this many characters did the work,
+    SourcePayments = 20,     -- and it was paid this often
+    RefusedDays = 7,         -- a change that staff dismissed or undid is not suggested again for this long
+    -- [resource] = its pay in the ledger. target: dollars per hour of doing it. minutes: how long one payment usually takes; the hours are
+    -- estimated from the payments with it. Remove a line to leave that pay alone.
+    Sources = {
+        ['rsg-taxi'] = { reason = 'job:taxi', minutes = 15, target = 900 },
+        ['rsg-pizza'] = { reason = 'job:pizza', minutes = 15, target = 900 },
+        ['rsg-tow'] = { reason = 'job:tow', minutes = 15, target = 900 },
+        ['rsg-medic'] = { reason = 'job:medic', minutes = 15, target = 900 },
+        ['rsg-mechanic'] = { reason = 'job:mechanic', minutes = 15, target = 900 },
+        ['rsg-police'] = { reason = 'job:police', minutes = 15, target = 900 },
+        ['rsg-realestate'] = { reason = 'job:realestate', minutes = 15, target = 900 },
+        ['rsg-garbage'] = { reason = 'job:garbage', minutes = 30, target = 900 },
+        ['rsg-salvage'] = { reason = 'job:salvage', minutes = 30, target = 900 },
+        ['rsg-hunting'] = { reason = 'job:hunting', minutes = 30, target = 900 },
+        ['rsg-streetdealer'] = { reason = 'crime:streetdealer', minutes = 30, target = 1200 },
+        ['rsg-storerobbery'] = { reason = 'crime:storerobbery', minutes = 30, target = 1200 },
+        ['rsg-cartheft'] = { reason = 'crime:cartheft', minutes = 40, target = 1200 },
+        ['rsg-chopshop'] = { reason = 'crime:chopshop', minutes = 15, target = 1200 },
+        ['rsg-stashhouse'] = { reason = 'crime:stashhouse', minutes = 40, target = 1200 },
+        ['rsg-securityvan'] = { reason = 'crime:securityvan', minutes = 40, target = 1500 },
+        ['rsg-jewelheist'] = { reason = 'crime:jewelheist', minutes = 60, target = 2000 },
+        ['rsg-paletoheist'] = { reason = 'crime:paletoheist', minutes = 60, target = 2000 },
+        ['rsg-casinoheist'] = { reason = 'crime:casinoheist', minutes = 120, target = 2000 },
+    },
 }
 
 -- Discord log (rsg-core webhook channel "economy").

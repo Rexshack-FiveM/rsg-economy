@@ -9,6 +9,8 @@ Economy for the whole RSG FiveM framework (GTA V Enhanced): prices, taxes, fees,
 - **Treasury**: a balance kept in the database; admins can add or remove money.
 - **Ledger**: every money change with its reason and resource, so you can see how much money was created and removed. Kept for 30 days.
 - **Statistics**: graphs in the rsg-admin Economy tab (money created and removed, money in circulation, treasury over time). A snapshot is saved every 15 minutes and kept for 90 days (`Config.History`).
+- **Balance check**: every hour it compares the money created with the money removed over the last 24 hours and warns on Discord when it is out of balance, or when one character earns unusually fast (`Config.Watch`). It never changes prices or pay by itself.
+- **Automatic balance**: once a day it looks at the last 7 days and suggests one change of 2% to the pay furthest from its target, or to shop prices. Never more than 20% from what you set, and it waits until there is enough play to judge. It starts in suggest mode: staff approve every change in rsg-admin > Economy, and can switch to automatic, lock, undo or turn it off (`Config.Auto`).
 - 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
 
 ## Install
@@ -20,7 +22,7 @@ Economy for the whole RSG FiveM framework (GTA V Enhanced): prices, taxes, fees,
 `/economy` (ACE `rsg.admin`, or the console) shows the treasury, multiplier and taxes.
 
 ## Discord log
-Uses the shared webhook system of rsg-core, channel `economy`. Set `set rsg_webhook_economy "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Logged: setting changes, treasury changes (`Config.LogTreasury`) and every payday (`Config.LogPayroll`).
+Uses the shared webhook system of rsg-core, channel `economy`. Set `set rsg_webhook_economy "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Logged: setting changes, treasury changes (`Config.LogTreasury`) every payday (`Config.LogPayroll`) and the warnings of the balance check (`Config.Watch`).
 
 ## 1.2.20: job ranks
 Wages for the new ranks of `taxi`, `pizza`, `tow`, `salvage`, `garbage` and `mechanic`: 25, 35 and 50. rsg-jobcentre reads the treasury to decide how many positions each job has; it does not take money from it.
@@ -63,7 +65,7 @@ Documentation only. Money from rsg-storerobbery uses the fare multiplier and app
 Documentation only. Money from rsg-streetdealer uses the fare multiplier and appears in the ledger as `crime:streetdealer`.
 
 ## 1.2.11: security vans
-Documentation only. Money from rsg-securityvan uses the fare multiplier and appears in the ledger as `crime:securityvan`. Sticky bombs are sold with the shop multiplier like everything at Ammu-Nation.
+Documentation only. Money from rsg-securityvan uses the fare multiplier and appears in the ledger as `crime:securityvan`. Sticky bombs are sold with the shop multiplier.
 
 ## 1.2.12: car theft to order
 Documentation only. Money from rsg-cartheft uses the fare multiplier and appears in the ledger as `crime:cartheft`.
@@ -100,3 +102,15 @@ Documentation only. Money from rsg-nightclubs appears in the ledger as `shop:nig
 
 ## 1.2.25: hunting
 Documentation only. In rsg-hunting the catch uses the fare multiplier (`job:hunting`), the shop at the camp the shop multiplier and tax (`shop:hunting`), and the licence the service multiplier and tax (`service:hunting_licence`).
+
+## 1.4.1: chop shop
+Money from rsg-chopshop uses the fare multiplier and appears in the ledger as `crime:chopshop`. It is in the automatic balance (`Config.Auto.Sources`).
+
+## 1.4.2: weapons plant
+Documentation only. rsg-weaponplant uses `shop:weaponplant` (buying the plant, and state supplies at the desks), `service:weaponplant_upgrade`, `service:weapon_licence`, `shop:weaponplant_materials`, `fee:armory` (officers), `business:weaponplant` (export) and `business:weaponplant_police` (paid from the treasury). What buyers pay for goods of the plant goes to its safe as `transfer:weaponplant`, after sales tax. Like bars and nightclubs it is not in the automatic balance.
+
+## 1.4.3: import and export company
+Documentation only. rsg-importexport uses `shop:importexport` (buying the company), `shop:importexport_goods` (imports, from the safe), `service:importexport_upgrade`, `service:importexport_courier` (couriers, from the safe), `business:importexport` (exports) and `business:importexport_lost` (money of an order whose owner is gone). What customers pay goes to its safe as `transfer:importexport`, after sales tax, and what players get for their goods is `transfer:importexport_sale`. Like bars, nightclubs and the weapons plant it is not in the automatic balance.
+
+## 1.4.4: fixes
+- The warning about a character who earns very fast no longer counts what an owner takes out of a business (`business:`) and savings interest (`bank:interest`), the same as the automatic balance.

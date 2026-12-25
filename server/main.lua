@@ -14,6 +14,7 @@ local demand = {}            -- item -> price factor (1.0 = normal)
 local ledger = {}            -- rows waiting to be written
 local dirty = false          -- treasury or demand changed since the last save
 local ready = false
+Auto = { on = false, factor = {} } -- what the automatic balance changed: resource (or 'shop') -> factor. See auto.lua
 
 local function round(n, places)
     local m = 10 ^ places
@@ -36,7 +37,10 @@ MySQL.ready(function()
             source VARCHAR(60) NOT NULL, reason VARCHAR(60) NOT NULL, citizenid VARCHAR(12) NOT NULL, created INT NOT NULL,
             KEY created (created), KEY source (source))]])
         MySQL.query.await([[CREATE TABLE IF NOT EXISTS rsg_economy_history (
-            created INT NOT NULL PRIMARY KEY, cash BIGINT NOT NULL, bank BIGINT NOT NULL, treasury BIGINT NOT NULL, characters INT NOT NULL)]])
+            created INT NOT NULL PRIMARY KEY, cash BIGINT NOT NULL, bank BIGINT NOT NULL, treasury BIGINT NOT NULL, characters INT NOT NULL, held BIGINT NOT NULL DEFAULT 0)]])
+        -- added in 1.3.0
+        local has = MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'rsg_economy_history' AND COLUMN_NAME = 'held'")
+        if (tonumber(has) or 0) == 0 then MySQL.query.await('ALTER TABLE rsg_economy_history ADD COLUMN held BIGINT NOT NULL DEFAULT 0') end
     end
     local hadTreasury = false
     for _, row in ipairs(MySQL.query.await('SELECT name, value FROM rsg_economy_state') or {}) do
@@ -121,17 +125,22 @@ end)
 AddEventHandler('rsg-core:server:moneyChanged', function(src, account, _, amount, reason, by, citizenid)
     record(amount > 0 and 'in' or 'out', account, math.abs(amount), by, reason, citizenid)
 end)
--- Staff changed the money of a character nobody is playing (rsg-core 2.18.0).
+-- Money that changed outside the cash and bank of an online player: staff changing an offline character, the money of a new or deleted
+-- character, interest on savings, cash lost with a drop.
 AddEventHandler('rsg-core:server:offlineMoneyChanged', function(citizenid, account, amount, reason, by)
     record(amount > 0 and 'in' or 'out', account, math.abs(amount), by, reason, citizenid)
 end)
 
 ---------------------------------------------------------------- prices, taxes and fees
-local function price(category, base, item)
+-- by: the resource that asks. Its pay ('fare') can have a factor of the automatic balance; 'cost' as the item means that a player pays this amount.
+local function price(category, base, item, by)
     base = tonumber(base)
     if not base or base <= 0 then return base end
     local m = V.multiplier * (V['cat_' .. tostring(category)] or 1.0)
     if item and Config.Demand.Enabled then m = m * (demand[item] or 1.0) end
+    if Auto.on then
+        if category == 'shop' then m = m * (Auto.factor.shop or 1.0) elseif category == 'fare' and by and item ~= 'cost' then m = m * (Auto.factor[by] or 1.0) end
+    end
     if category == 'shop' or category == 'service' then m = m * (1 + V.tax_sales / 100) end
     return math.max(1, math.floor(base * m + 0.5))
 end
@@ -154,7 +163,7 @@ local function withdraw(amount, reason, by)
     return true
 end
 
-exports('Price', price)
+exports('Price', function(category, base, item) return price(category, base, item, GetInvokingResource()) end)
 exports('Treasury', function() return treasury end)
 exports('Deposit', function(amount, reason) return deposit(amount, reason, GetInvokingResource()) end)
 exports('Withdraw', function(amount, reason) return withdraw(amount, reason, GetInvokingResource()) end)
@@ -236,6 +245,42 @@ exports('AdjustTreasury', function(delta, reason, by)
     return true
 end)
 
+-- Money that belongs to players but is not in their cash or bank: savings, company accounts, bank vaults, payments waiting for
+-- somebody to come online, and cash in stashes, trunks and houses. The tables belong to other resources, so only those that exist are read.
+local HELD = {
+    rsg_banking_accounts = 'savings', rsg_banking_company = 'balance', rsg_banking_banks = 'vault', rsg_banking_pending = 'amount', rsg_housing_payouts = 'amount',
+}
+local function heldNow()
+    local names, marks = {}, {}
+    for name in pairs(HELD) do names[#names + 1] = name marks[#marks + 1] = '?' end
+    names[#names + 1] = 'rsg_stashes'
+    marks[#marks + 1] = '?'
+    local total = 0
+    for _, row in ipairs(MySQL.query.await('SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (' .. table.concat(marks, ', ') .. ')', names) or {}) do
+        local column = HELD[row.name]
+        if column then
+            total = total + (tonumber(MySQL.scalar.await(('SELECT COALESCE(SUM(%s), 0) FROM %s'):format(column, row.name))) or 0)
+        elseif row.name == 'rsg_stashes' and Config.CashItem then
+            for _, stash in ipairs(MySQL.query.await('SELECT items FROM rsg_stashes WHERE items LIKE ?', { '%"' .. Config.CashItem .. '"%' }) or {}) do
+                local ok, items = pcall(json.decode, stash.items)
+                for _, it in pairs(ok and type(items) == 'table' and items or {}) do
+                    if type(it) == 'table' and it.name == Config.CashItem then total = total + (tonumber(it.count) or 0) end
+                end
+            end
+        end
+    end
+    return math.floor(total)
+end
+
+local heldCache, heldAt = 0, nil
+local function held()
+    if heldAt and os.time() - heldAt < 300 then return heldCache end
+    heldAt = os.time()
+    local ok, total = pcall(heldNow)
+    if ok then heldCache = total end
+    return heldCache
+end
+
 local supplyCache, supplyAt = nil, 0
 local function supply()
     if supplyCache and os.time() - supplyAt < 30 then return supplyCache end
@@ -243,9 +288,9 @@ local function supply()
         COALESCE(SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(data, '$.money.cash')) AS DECIMAL(20,0))), 0) AS cash,
         COALESCE(SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(data, '$.money.bank')) AS DECIMAL(20,0))), 0) AS bank FROM rsg_characters]])
     if ok and row then
-        supplyCache, supplyAt = { characters = tonumber(row.n) or 0, cash = tonumber(row.cash) or 0, bank = tonumber(row.bank) or 0 }, os.time()
+        supplyCache, supplyAt = { characters = tonumber(row.n) or 0, cash = tonumber(row.cash) or 0, bank = tonumber(row.bank) or 0, held = held() }, os.time()
     end
-    return supplyCache or { characters = 0, cash = 0, bank = 0 }
+    return supplyCache or { characters = 0, cash = 0, bank = 0, held = 0 }
 end
 
 local function neutralSql()
@@ -255,6 +300,31 @@ local function neutralSql()
         params[#params + 1] = p .. '%'
     end
     return #parts > 0 and (' AND ' .. table.concat(parts, ' AND ')) or '', params
+end
+
+local function isRefund(kind, reason) return kind == 'in' and tostring(reason):sub(1, #Config.Refund) == Config.Refund end
+
+-- Refunds lower the money removed. More paid back than spent in that time (a business sold long after it was bought) is new money.
+local function balance(created, removed, refunded)
+    removed = removed - refunded
+    if removed < 0 then return created - removed, 0 end
+    return created, removed
+end
+
+-- Money created and removed since a time, and every source of it: { source, reason, kind, total, n }, largest first.
+local function flowSince(since)
+    local extra, np = neutralSql()
+    local params = { since }
+    for _, p in ipairs(np) do params[#params + 1] = p end
+    local rows = MySQL.query.await("SELECT source, reason, kind, SUM(amount) AS total, COUNT(*) AS n FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra
+        .. ' GROUP BY source, reason, kind ORDER BY total DESC', params) or {}
+    local inn, out, back = 0, 0, 0
+    for _, r in ipairs(rows) do
+        r.total, r.n = tonumber(r.total) or 0, tonumber(r.n) or 0
+        if isRefund(r.kind, r.reason) then back = back + r.total elseif r.kind == 'in' then inn = inn + r.total else out = out + r.total end
+    end
+    local created, removed = balance(inn, out, back)
+    return created, removed, rows
 end
 
 exports('GetLedger', function(limit, offset)
@@ -268,22 +338,15 @@ end)
 exports('GetOverview', function(hours)
     flushLedger(true)
     hours = clamp(math.tointeger(hours) or 24, 1, 720)
-    local since = os.time() - hours * 3600
-    local extra, np = neutralSql()
-    local params = { since }
-    for _, p in ipairs(np) do params[#params + 1] = p end
-    local rows = MySQL.query.await("SELECT source, reason, kind, SUM(amount) AS total, COUNT(*) AS n FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra
-        .. ' GROUP BY source, reason, kind ORDER BY total DESC LIMIT 80', params) or {}
-    local totals = MySQL.query.await("SELECT kind, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra .. ' GROUP BY kind', params) or {}
-    local created, removed = { rows = {}, total = 0 }, { rows = {}, total = 0 }
-    for _, t in ipairs(totals) do
-        if t.kind == 'in' then created.total = tonumber(t.total) or 0 else removed.total = tonumber(t.total) or 0 end
-    end
+    local createdTotal, removedTotal, rows = flowSince(os.time() - hours * 3600)
+    local created, removed = { rows = {}, total = createdTotal }, { rows = {}, total = removedTotal }
     for _, r in ipairs(rows) do
         local list = r.kind == 'in' and created.rows or removed.rows
-        if #list < 10 then list[#list + 1] = { source = r.source, reason = r.reason, total = tonumber(r.total) or 0, count = tonumber(r.n) or 0 } end
+        -- refunds are part of the money removed (see balance), so they are not listed as money created
+        if not isRefund(r.kind, r.reason) and #list < 15 then list[#list + 1] = { source = r.source, reason = r.reason, total = r.total, count = r.n } end
     end
-    return { supply = supply(), settings = exports[GetCurrentResourceName()]:GetSettings(), created = created, removed = removed, hours = hours }
+    return { supply = supply(), settings = exports[GetCurrentResourceName()]:GetSettings(), created = created, removed = removed, hours = hours,
+        watch = Config.Watch.Enabled and { min = Config.Watch.MinRatio, max = Config.Watch.MaxRatio } or nil }
 end)
 
 -- Statistics for the graphs: money created and removed per time bucket (from the ledger) and the saved snapshots.
@@ -294,31 +357,100 @@ exports('GetStats', function(hours)
     local now = os.time()
     local since = now - hours * 3600
     local extra, np = neutralSql()
-    local params = { bucket, bucket, since }
+    local params = { bucket, bucket, Config.Refund .. '%', since }
     for _, p in ipairs(np) do params[#params + 1] = p end
-    local rows = MySQL.query.await("SELECT FLOOR(created / ?) * ? AS b, kind, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra
-        .. ' GROUP BY b, kind', params) or {}
+    local rows = MySQL.query.await("SELECT FLOOR(created / ?) * ? AS b, kind, (reason LIKE ?) AS back, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra
+        .. ' GROUP BY b, kind, back', params) or {}
     local by = {}
     for _, r in ipairs(rows) do
         local b = math.tointeger(tonumber(r.b))
         if b then
-            by[b] = by[b] or { created = 0, removed = 0 }
-            if r.kind == 'in' then by[b].created = tonumber(r.total) or 0 else by[b].removed = tonumber(r.total) or 0 end
+            by[b] = by[b] or { inn = 0, out = 0, back = 0 }
+            local refund = r.back == true or (tonumber(r.back) or 0) > 0
+            local key = r.kind ~= 'in' and 'out' or (refund and 'back' or 'inn')
+            by[b][key] = by[b][key] + (tonumber(r.total) or 0)
         end
     end
     local flow = {}
     for b = math.floor(since / bucket) * bucket, now, bucket do
-        local v = by[b] or { created = 0, removed = 0 }
-        flow[#flow + 1] = { t = b, created = v.created, removed = v.removed }
+        local v = by[b] or { inn = 0, out = 0, back = 0 }
+        local created, removed = balance(v.inn, v.out, v.back)
+        flow[#flow + 1] = { t = b, created = created, removed = removed }
     end
-    local snaps = MySQL.query.await('SELECT created, cash, bank, treasury FROM rsg_economy_history WHERE created >= ? ORDER BY created', { since }) or {}
+    local snaps = MySQL.query.await('SELECT created, cash, bank, treasury, held FROM rsg_economy_history WHERE created >= ? ORDER BY created', { since }) or {}
     local step = math.max(1, math.ceil(#snaps / 120)) -- at most about 120 points
     local history = {}
     for i = 1, #snaps, step do
         local s = snaps[i]
-        history[#history + 1] = { t = s.created, cash = tonumber(s.cash) or 0, bank = tonumber(s.bank) or 0, treasury = tonumber(s.treasury) or 0 }
+        history[#history + 1] = { t = s.created, cash = tonumber(s.cash) or 0, bank = tonumber(s.bank) or 0, treasury = tonumber(s.treasury) or 0, held = tonumber(s.held) or 0 }
     end
     return { hours = hours, bucket = bucket, flow = flow, history = history, interval = Config.History.IntervalMinutes }
+end)
+
+---------------------------------------------------------------- balance check
+local warned = {} -- warning -> when it was last given
+local function warn(key, title, text, fields)
+    if warned[key] and os.time() - warned[key] < Config.Watch.RepeatHours * 3600 then return end
+    warned[key] = os.time()
+    print(('^3[rsg-economy] %s: %s^0'):format(title, text))
+    exports['rsg-core']:Log('economy', 'balance', { title = title, text = text, level = 'warn', fields = fields })
+end
+
+-- The biggest sources of one kind, as text for the log.
+local function biggest(rows, kind)
+    local out = {}
+    for _, r in ipairs(rows) do
+        if r.kind == kind and not isRefund(r.kind, r.reason) and #out < 5 then out[#out + 1] = ('%s $%d'):format(r.reason ~= '' and r.reason or r.source, r.total) end
+    end
+    return #out > 0 and table.concat(out, '\n') or '-'
+end
+
+local function watch()
+    local W = Config.Watch
+    flushLedger(true)
+    for key, at in pairs(warned) do if os.time() - at >= W.RepeatHours * 3600 then warned[key] = nil end end
+    local created, removed, rows = flowSince(os.time() - W.Hours * 3600)
+    local ratio = created / math.max(1, removed)
+    local high = ratio > W.MaxRatio
+    if math.max(created, removed) >= W.MinCreated and (high or ratio < W.MinRatio) then
+        warn(high and 'high' or 'low', high and 'Economy: too much new money' or 'Economy: money is disappearing',
+            ('In the last %d hours $%d was created and $%d removed.'):format(W.Hours, created, removed),
+            { { name = 'Created by', value = biggest(rows, 'in') }, { name = 'Removed by', value = biggest(rows, 'out') },
+                { name = 'What helps', value = high and 'Raise prices or taxes, or lower the pay of the biggest source' or 'Lower prices or taxes, or raise pay' } })
+    end
+    if W.PlayerHour <= 0 then return end
+    local extra, params = {}, { os.time() - 3600 }
+    for _, list in ipairs({ Config.Neutral, W.IgnoreReasons }) do
+        for _, p in ipairs(list) do
+            extra[#extra + 1] = ' AND reason NOT LIKE ?'
+            params[#params + 1] = p .. '%'
+        end
+    end
+    params[#params + 1] = W.PlayerHour
+    -- what the casino paid counts without the stake: chips bought come off
+    for _, r in ipairs(MySQL.query.await("SELECT citizenid, SUM(IF(kind = 'in', amount, -amount)) AS total, COUNT(*) AS n FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')"
+        .. " AND citizenid <> '' AND (kind = 'in' OR reason LIKE 'casino:%')" .. table.concat(extra) .. ' GROUP BY citizenid HAVING total > ? ORDER BY total DESC LIMIT 5', params) or {}) do
+        local top = MySQL.single.await("SELECT reason, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND citizenid = ? AND kind = 'in' AND account IN ('cash', 'bank')"
+            .. table.concat(extra) .. ' GROUP BY reason ORDER BY total DESC LIMIT 1', (function()
+                local p = { params[1], r.citizenid }
+                for i = 2, #params - 1 do p[#p + 1] = params[i] end
+                return p
+            end)())
+        warn('player:' .. r.citizenid, 'Economy: a character earns very fast', ('%s got $%d of new money in the last hour.'):format(r.citizenid, tonumber(r.total) or 0),
+            { { name = 'Payments', value = tostring(r.n) }, { name = 'Most of it', value = top and ('%s $%d'):format(top.reason, tonumber(top.total) or 0) or '-' } })
+    end
+end
+
+CreateThread(function()
+    if not Config.Watch.Enabled then return end
+    if not Config.Ledger.Enabled then return print('^3[rsg-economy] the balance check needs Config.Ledger.Enabled^0') end
+    while true do
+        Wait(math.max(5, Config.Watch.EveryMinutes) * 60000)
+        if ready then
+            local ok, err = pcall(watch)
+            if not ok then print(('^1[rsg-economy] balance check failed: %s^0'):format(tostring(err))) end
+        end
+    end
 end)
 
 -- Saves money in circulation and the treasury now and then, for the graphs.
@@ -328,8 +460,8 @@ CreateThread(function()
     Wait(30000)
     while true do
         local s = supply()
-        pcall(MySQL.update.await, 'INSERT INTO rsg_economy_history (created, cash, bank, treasury, characters) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE cash = VALUES(cash), bank = VALUES(bank), treasury = VALUES(treasury), characters = VALUES(characters)',
-            { os.time(), s.cash, s.bank, treasury, s.characters })
+        pcall(MySQL.update.await, 'INSERT INTO rsg_economy_history (created, cash, bank, treasury, characters, held) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE cash = VALUES(cash), bank = VALUES(bank), treasury = VALUES(treasury), characters = VALUES(characters), held = VALUES(held)',
+            { os.time(), s.cash, s.bank, treasury, s.characters, s.held })
         Wait(math.max(1, Config.History.IntervalMinutes) * 60000)
     end
 end)
@@ -340,5 +472,6 @@ RegisterCommand('economy', function(src)
     if src == 0 then print('[rsg-economy] ' .. msg) else exports['rsg-core']:Notify(src, msg, 'info') end
 end, false)
 
--- Exposed to payroll.lua.
-Economy = { V = V, deposit = deposit, withdraw = withdraw, record = record, treasury = function() return treasury end }
+-- Exposed to payroll.lua and auto.lua.
+Economy = { V = V, deposit = deposit, withdraw = withdraw, record = record, treasury = function() return treasury end, ready = function() return ready end,
+    saveState = saveState, flowSince = flowSince, isRefund = isRefund, balance = balance, flush = function() flushLedger(true) end }
