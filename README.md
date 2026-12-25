@@ -117,3 +117,6 @@ Documentation only. rsg-importexport uses `shop:importexport` (buying the compan
 
 ## 1.4.5: gangs
 The stored money in the panel also counts the gang banks of rsg-gangs (table `rsg_gangs`). That resource uses `service:gang` (starting a gang), `service:gang_hideout`, `refund:gang`, `transfer:gang_bank` (paying in and taking out), `crime:gang_cut` (the share of the crime money made in a gang's zones, new money with a daily limit) and `crime:gang_lost` (the bank of a gang whose last member was deleted). The share is not in the automatic balance: it follows the pay of crimes that are already in it.
+
+## 1.4.6: fishing
+rsg-fishing is in the automatic balance (`job:fishing`, $900 an hour). Selling fish uses the fare multiplier (`job:fishing`, and `crime:fishing` for protected fish), the tackle shops the shop multiplier and tax (`shop:fishing`), the licence and boat rental the service multiplier and tax (`service:fishing_licence`, `service:boat_rental`). A boat that could not be made is paid back as `refund:boat_rental`.

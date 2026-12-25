@@ -120,6 +120,7 @@ Config.Auto = {
         ['rsg-garbage'] = { reason = 'job:garbage', minutes = 30, target = 900 },
         ['rsg-salvage'] = { reason = 'job:salvage', minutes = 30, target = 900 },
         ['rsg-hunting'] = { reason = 'job:hunting', minutes = 30, target = 900 },
+        ['rsg-fishing'] = { reason = 'job:fishing', minutes = 30, target = 900 },
         ['rsg-streetdealer'] = { reason = 'crime:streetdealer', minutes = 30, target = 1200 },
         ['rsg-storerobbery'] = { reason = 'crime:storerobbery', minutes = 30, target = 1200 },
         ['rsg-cartheft'] = { reason = 'crime:cartheft', minutes = 40, target = 1200 },
