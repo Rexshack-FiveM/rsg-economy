@@ -40,8 +40,11 @@ Config.Payroll = {
         unemployed = { [0] = 25 },
         police = { [0] = 60, [1] = 90, [2] = 140 },
         ambulance = { [0] = 55, [1] = 85, [2] = 130 },
+        fire = { [0] = 55, [1] = 85, [2] = 130 }, -- rsg-firefighter
         taxi = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from fares (rsg-taxi)
         pizza = { [0] = 25, [1] = 35, [2] = 50 }, -- riders earn most of their money from deliveries (rsg-pizza)
+        newspaper = { [0] = 25, [1] = 35, [2] = 50 }, -- riders earn most of their money from rounds (rsg-newspaper)
+        forklift = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from loaded vans (rsg-forklift)
         tow = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from towing (rsg-tow)
         salvage = { [0] = 25, [1] = 35, [2] = 50 }, -- divers earn most of their money from salvage (rsg-salvage)
         garbage = { [0] = 25, [1] = 35, [2] = 50 }, -- collectors earn most of their money from rounds (rsg-garbage)
@@ -112,8 +115,11 @@ Config.Auto = {
     Sources = {
         ['rsg-taxi'] = { reason = 'job:taxi', minutes = 15, target = 900 },
         ['rsg-pizza'] = { reason = 'job:pizza', minutes = 15, target = 900 },
+        ['rsg-newspaper'] = { reason = 'job:newspaper', minutes = 9, target = 900 },
+        ['rsg-forklift'] = { reason = 'job:forklift', minutes = 7, target = 900 },
         ['rsg-tow'] = { reason = 'job:tow', minutes = 15, target = 900 },
         ['rsg-medic'] = { reason = 'job:medic', minutes = 15, target = 900 },
+        ['rsg-firefighter'] = { reason = 'job:firefighter', minutes = 10, target = 900 },
         ['rsg-mechanic'] = { reason = 'job:mechanic', minutes = 15, target = 900 },
         ['rsg-police'] = { reason = 'job:police', minutes = 15, target = 900 },
         ['rsg-realestate'] = { reason = 'job:realestate', minutes = 15, target = 900 },
@@ -124,12 +130,14 @@ Config.Auto = {
         ['rsg-streetdealer'] = { reason = 'crime:streetdealer', minutes = 30, target = 1200 },
         ['rsg-storerobbery'] = { reason = 'crime:storerobbery', minutes = 30, target = 1200 },
         ['rsg-cartheft'] = { reason = 'crime:cartheft', minutes = 40, target = 1200 },
+        ['rsg-getaway'] = { reason = 'crime:getaway', minutes = 20, target = 1200 },
         ['rsg-chopshop'] = { reason = 'crime:chopshop', minutes = 15, target = 1200 },
         ['rsg-stashhouse'] = { reason = 'crime:stashhouse', minutes = 40, target = 1200 },
         ['rsg-securityvan'] = { reason = 'crime:securityvan', minutes = 40, target = 1500 },
         ['rsg-jewelheist'] = { reason = 'crime:jewelheist', minutes = 60, target = 2000 },
         ['rsg-paletoheist'] = { reason = 'crime:paletoheist', minutes = 60, target = 2000 },
         ['rsg-casinoheist'] = { reason = 'crime:casinoheist', minutes = 120, target = 2000 },
+        ['rsg-kortzheist'] = { reason = 'crime:kortzheist', minutes = 120, target = 2000 },
     },
 }
 

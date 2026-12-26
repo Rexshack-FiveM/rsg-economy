@@ -176,3 +176,15 @@ The stored money in the panel also counts the gang banks of rsg-gangs (table `rs
 
 ## 1.4.6: fishing
 rsg-fishing is in the automatic balance (`job:fishing`, $900 an hour). Selling fish uses the fare multiplier (`job:fishing`, and `crime:fishing` for protected fish), the tackle shops the shop multiplier and tax (`shop:fishing`), the licence and boat rental the service multiplier and tax (`service:fishing_licence`, `service:boat_rental`). A boat that could not be made is paid back as `refund:boat_rental`.
+
+## 1.4.9: Kortz Center heist
+rsg-kortzheist is in the automatic balance (`crime:kortzheist`, $2,000 an hour). What a crew pays for the way in is `crime:kortzheist_plan` and does not follow the balance.
+
+## 1.5.0: firefighter job
+rsg-firefighter is in the automatic balance (`job:firefighter`, $900 an hour). Its pay uses the fare multiplier. The wage is `fire` in `Config.Payroll.Wages`, the same as for medics. A medic who treats somebody hurt in a fire is paid as `job:medic`.
+
+## 1.5.1: getaway driver
+rsg-getaway is in the automatic balance (`crime:getaway`, $1,200 an hour). The cut for driving a store robber away is `crime:storedriver`; it is a share of the robber's pay and is not judged by itself. An officer who arrests the thief is paid as `job:police`.
+
+## 1.6.0: newspaper round and forklift jobs
+rsg-newspaper (`job:newspaper`) and rsg-forklift (`job:forklift`) are in the automatic balance, both at $900 an hour. Their pay uses the fare multiplier. The wages are `newspaper` and `forklift` in `Config.Payroll.Wages`: 25, 35 and 50, like the other starter jobs.
