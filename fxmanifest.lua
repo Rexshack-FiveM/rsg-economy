@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-economy'
 author 'RexShack'
-version '1.4.7'
+version '1.4.8'
 repository 'https://github.com/Rexshack-FiveM/rsg-economy'
 description 'RSG economy for FiveM for GTA V Enhanced: treasury, taxes and fees, price multipliers, demand pricing, payroll, a money ledger and automatic balancing'
 shared_scripts { '@rsg-core/shared/locale.lua', 'shared/config.lua' }

@@ -30,6 +30,9 @@ Wages for the new ranks of `taxi`, `pizza`, `tow`, `salvage`, `garbage` and `mec
 ## 1.4.7: garages
 Documentation only. rsg-garages uses the service multiplier and tax: `service:garage` (taking a car out) and `service:impound` (the impound lot). A car that could not be made is paid back as `refund:garage` or `refund:impound`. Without rsg-garages the dealership still charges `shop:dealership` for a lost car.
 
+## 1.4.8: security cameras
+Documentation only. Repairing a private camera of rsg-cctv is `service:cctv_repair` (service multiplier and tax). The camera itself is sold by YouTool (`shop:tools`).
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
