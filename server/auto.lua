@@ -101,7 +101,7 @@ local function rates(since)
     for name, s in pairs(C.Sources) do
         local block = s.minutes * 60
         local rows = MySQL.query.await("SELECT citizenid, SUM(amount) AS total, COUNT(*) AS n, COUNT(DISTINCT FLOOR(created / ?)) AS blocks FROM rsg_economy_ledger"
-            .. " WHERE created >= ? AND kind = 'in' AND account IN ('cash', 'bank') AND source = ? AND reason LIKE ? AND citizenid <> '' GROUP BY citizenid",
+            .. " WHERE created >= ? AND kind = 'in' AND account IN ('cash', 'bank', 'dirty') AND source = ? AND reason LIKE ? AND citizenid <> '' GROUP BY citizenid",
             { block, since, name, s.reason .. '%' }) or {}
         local each, n = {}, 0
         for _, r in ipairs(rows) do
@@ -135,7 +135,7 @@ local function suspect(since)
     local params = { math.max(since, okSince) }
     local sql = without(params, Config.Neutral, { Config.Refund }, C.IgnoreReasons, C.SuspectIgnore)
     params[#params + 1] = C.PlayerHour
-    local r = MySQL.single.await("SELECT citizenid, FLOOR(created / 3600) AS h, SUM(IF(kind = 'in', amount, -amount)) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')"
+    local r = MySQL.single.await("SELECT citizenid, FLOOR(created / 3600) AS h, SUM(IF(kind = 'in', amount, -amount)) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank', 'dirty')"
         .. " AND citizenid <> '' AND (kind = 'in' OR reason LIKE 'casino:%')" .. sql .. ' GROUP BY citizenid, h HAVING total > ? ORDER BY total DESC LIMIT 1', params)
     if r then return r.citizenid, math.floor(tonumber(r.total) or 0) end
 end
@@ -144,7 +144,7 @@ end
 local function spread(since)
     local params = { since }
     local sql = without(params, Config.Neutral, { Config.Refund }, C.IgnoreReasons)
-    local where = " FROM rsg_economy_ledger WHERE created >= ? AND kind = 'in' AND account IN ('cash', 'bank') AND citizenid <> ''" .. sql
+    local where = " FROM rsg_economy_ledger WHERE created >= ? AND kind = 'in' AND account IN ('cash', 'bank', 'dirty') AND citizenid <> ''" .. sql
     local all = MySQL.single.await('SELECT COUNT(DISTINCT citizenid) AS players, COUNT(DISTINCT FLOOR(created / 86400)) AS days, COALESCE(SUM(amount), 0) AS total' .. where, params) or {}
     local top = MySQL.scalar.await('SELECT SUM(amount) AS total' .. where .. ' GROUP BY citizenid ORDER BY total DESC LIMIT 1', params)
     return tonumber(all.players) or 0, tonumber(all.days) or 0, (tonumber(top) or 0) / math.max(1, tonumber(all.total) or 0)

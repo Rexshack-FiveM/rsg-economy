@@ -246,9 +246,9 @@ exports('AdjustTreasury', function(delta, reason, by)
 end)
 
 -- Money that belongs to players but is not in their cash or bank: savings, company accounts, bank vaults, payments waiting for
--- somebody to come online, and cash in stashes, trunks and houses. The tables belong to other resources, so only those that exist are read.
+-- somebody to come online, cash in stashes, trunks and houses, and dirty money wherever it is. The tables belong to other resources, so only those that exist are read.
 local HELD = {
-    rsg_banking_accounts = 'savings', rsg_banking_company = 'balance', rsg_banking_banks = 'vault', rsg_banking_pending = 'amount', rsg_housing_payouts = 'amount', rsg_gangs = 'bank',
+    rsg_banking_accounts = 'savings', rsg_banking_company = 'balance', rsg_banking_banks = 'vault', rsg_banking_pending = 'amount', rsg_housing_payouts = 'amount', rsg_gangs = 'bank', rsg_carwash_batches = 'back',
 }
 local function heldNow()
     local names, marks = {}, {}
@@ -260,15 +260,19 @@ local function heldNow()
         local column = HELD[row.name]
         if column then
             total = total + (tonumber(MySQL.scalar.await(('SELECT COALESCE(SUM(%s), 0) FROM %s'):format(column, row.name))) or 0)
-        elseif row.name == 'rsg_stashes' and Config.CashItem then
-            for _, stash in ipairs(MySQL.query.await('SELECT items FROM rsg_stashes WHERE items LIKE ?', { '%"' .. Config.CashItem .. '"%' }) or {}) do
-                local ok, items = pcall(json.decode, stash.items)
-                for _, it in pairs(ok and type(items) == 'table' and items or {}) do
-                    if type(it) == 'table' and it.name == Config.CashItem then total = total + (tonumber(it.count) or 0) end
+        elseif row.name == 'rsg_stashes' then
+            for _, item in ipairs({ Config.CashItem or '', Config.DirtyItem or '' }) do
+                for _, stash in ipairs(item ~= '' and MySQL.query.await('SELECT items FROM rsg_stashes WHERE items LIKE ?', { '%"' .. item .. '"%' }) or {}) do
+                    local ok, items = pcall(json.decode, stash.items)
+                    for _, it in pairs(ok and type(items) == 'table' and items or {}) do
+                        if type(it) == 'table' and it.name == item then total = total + (tonumber(it.count) or 0) end
+                    end
                 end
             end
         end
     end
+    -- Dirty money in pockets cannot be spent, so it is not money in circulation yet.
+    total = total + (tonumber(MySQL.scalar.await("SELECT COALESCE(SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(data, '$.money.dirty')) AS DECIMAL(20,0))), 0) FROM rsg_characters")) or 0)
     return math.floor(total)
 end
 
@@ -316,7 +320,7 @@ local function flowSince(since)
     local extra, np = neutralSql()
     local params = { since }
     for _, p in ipairs(np) do params[#params + 1] = p end
-    local rows = MySQL.query.await("SELECT source, reason, kind, SUM(amount) AS total, COUNT(*) AS n FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra
+    local rows = MySQL.query.await("SELECT source, reason, kind, SUM(amount) AS total, COUNT(*) AS n FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank', 'dirty')" .. extra
         .. ' GROUP BY source, reason, kind ORDER BY total DESC', params) or {}
     local inn, out, back = 0, 0, 0
     for _, r in ipairs(rows) do
@@ -359,7 +363,7 @@ exports('GetStats', function(hours)
     local extra, np = neutralSql()
     local params = { bucket, bucket, Config.Refund .. '%', since }
     for _, p in ipairs(np) do params[#params + 1] = p end
-    local rows = MySQL.query.await("SELECT FLOOR(created / ?) * ? AS b, kind, (reason LIKE ?) AS back, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')" .. extra
+    local rows = MySQL.query.await("SELECT FLOOR(created / ?) * ? AS b, kind, (reason LIKE ?) AS back, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank', 'dirty')" .. extra
         .. ' GROUP BY b, kind, back', params) or {}
     local by = {}
     for _, r in ipairs(rows) do
@@ -428,9 +432,9 @@ local function watch()
     end
     params[#params + 1] = W.PlayerHour
     -- what the casino paid counts without the stake: chips bought come off
-    for _, r in ipairs(MySQL.query.await("SELECT citizenid, SUM(IF(kind = 'in', amount, -amount)) AS total, COUNT(*) AS n FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank')"
+    for _, r in ipairs(MySQL.query.await("SELECT citizenid, SUM(IF(kind = 'in', amount, -amount)) AS total, COUNT(*) AS n FROM rsg_economy_ledger WHERE created >= ? AND account IN ('cash', 'bank', 'dirty')"
         .. " AND citizenid <> '' AND (kind = 'in' OR reason LIKE 'casino:%')" .. table.concat(extra) .. ' GROUP BY citizenid HAVING total > ? ORDER BY total DESC LIMIT 5', params) or {}) do
-        local top = MySQL.single.await("SELECT reason, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND citizenid = ? AND kind = 'in' AND account IN ('cash', 'bank')"
+        local top = MySQL.single.await("SELECT reason, SUM(amount) AS total FROM rsg_economy_ledger WHERE created >= ? AND citizenid = ? AND kind = 'in' AND account IN ('cash', 'bank', 'dirty')"
             .. table.concat(extra) .. ' GROUP BY reason ORDER BY total DESC LIMIT 1', (function()
                 local p = { params[1], r.citizenid }
                 for i = 2, #params - 1 do p[#p + 1] = params[i] end

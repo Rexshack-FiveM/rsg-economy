@@ -188,3 +188,13 @@ rsg-getaway is in the automatic balance (`crime:getaway`, $1,200 an hour). The c
 
 ## 1.6.0: newspaper round and forklift jobs
 rsg-newspaper (`job:newspaper`) and rsg-forklift (`job:forklift`) are in the automatic balance, both at $900 an hour. Their pay uses the fare multiplier. The wages are `newspaper` and `forklift` in `Config.Payroll.Wages`: 25, 35 and 50, like the other starter jobs.
+
+## 1.7.0: dirty money and the car wash
+Dirty money (rsg-core 2.22.0) counts as money in the ledger, the statistics and the automatic balance, so crimes are judged as before. It counts as money that exists, also in stashes and in the car wash. `Config.DirtyItem` is the name of its item.
+rsg-carwash uses `shop:carwash`, `service:carwash_upgrade`, `refund:carwash`, `business:carwash` (out of the safe), `job:carwash` (in the automatic balance at $900 an hour), `transfer:launder`, `launder:loss` (lost while washing) and `launder:seized` (taken by the police; it goes to the treasury). With dirty money switched off, what is left turns into cash as `transfer:dirty_off`.
+
+## 1.7.1: weed shop
+rsg-weedshop uses `shop:weedshop` (the shop itself and joints), `service:weedshop_upgrade`, `refund:weedshop`, `business:weedshop` (into and out of the safe), `job:weedshop` (delivery rounds, in the automatic balance at $900 an hour) and `crime:weedshop` (bags of weed farms, paid in dirty money).
+
+## 1.7.2: helicopter tours
+rsg-helitours uses `shop:helitours` (the company itself), `service:helitours_upgrade`, `service:helitours` (a tour booked by a player), `refund:helitours`, `business:helitours` (into and out of the safe) and `job:helitours` (flown tours, in the automatic balance at $900 an hour).

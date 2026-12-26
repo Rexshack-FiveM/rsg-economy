@@ -61,6 +61,8 @@ Config.Refund = 'refund'
 
 Config.CashItem = 'money' -- the cash item of rsg-inventory (its Config.CashItem), to count cash kept in stashes; false when it is not used
 
+Config.DirtyItem = 'dirty_money' -- the same for dirty money (its Config.DirtyItem)
+
 Config.Ledger = {
     Enabled = true, -- record every money change (who, how much, which resource, why)
     KeepDays = 30,
@@ -117,6 +119,9 @@ Config.Auto = {
         ['rsg-pizza'] = { reason = 'job:pizza', minutes = 15, target = 900 },
         ['rsg-newspaper'] = { reason = 'job:newspaper', minutes = 9, target = 900 },
         ['rsg-forklift'] = { reason = 'job:forklift', minutes = 7, target = 900 },
+        ['rsg-carwash'] = { reason = 'job:carwash', minutes = 9, target = 900 },
+        ['rsg-weedshop'] = { reason = 'job:weedshop', minutes = 10, target = 900 },
+        ['rsg-helitours'] = { reason = 'job:helitours', minutes = 8, target = 900 },
         ['rsg-tow'] = { reason = 'job:tow', minutes = 15, target = 900 },
         ['rsg-medic'] = { reason = 'job:medic', minutes = 15, target = 900 },
         ['rsg-firefighter'] = { reason = 'job:firefighter', minutes = 10, target = 900 },
