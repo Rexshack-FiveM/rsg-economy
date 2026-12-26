@@ -45,6 +45,8 @@ Config.Payroll = {
         pizza = { [0] = 25, [1] = 35, [2] = 50 }, -- riders earn most of their money from deliveries (rsg-pizza)
         newspaper = { [0] = 25, [1] = 35, [2] = 50 }, -- riders earn most of their money from rounds (rsg-newspaper)
         forklift = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from loaded vans (rsg-forklift)
+        armouredvan = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from deliveries (rsg-armouredvan)
+        medcourier = { [0] = 25, [1] = 35, [2] = 50 }, -- couriers earn most of their money from deliveries (rsg-medcourier)
         tow = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from towing (rsg-tow)
         salvage = { [0] = 25, [1] = 35, [2] = 50 }, -- divers earn most of their money from salvage (rsg-salvage)
         garbage = { [0] = 25, [1] = 35, [2] = 50 }, -- collectors earn most of their money from rounds (rsg-garbage)
@@ -119,6 +121,8 @@ Config.Auto = {
         ['rsg-pizza'] = { reason = 'job:pizza', minutes = 15, target = 900 },
         ['rsg-newspaper'] = { reason = 'job:newspaper', minutes = 9, target = 900 },
         ['rsg-forklift'] = { reason = 'job:forklift', minutes = 7, target = 900 },
+        ['rsg-armouredvan'] = { reason = 'job:armouredvan', minutes = 6, target = 900 },
+        ['rsg-medcourier'] = { reason = 'job:medcourier', minutes = 17, target = 900 },
         ['rsg-carwash'] = { reason = 'job:carwash', minutes = 9, target = 900 },
         ['rsg-weedshop'] = { reason = 'job:weedshop', minutes = 10, target = 900 },
         ['rsg-helitours'] = { reason = 'job:helitours', minutes = 8, target = 900 },

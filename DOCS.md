@@ -198,3 +198,6 @@ rsg-weedshop uses `shop:weedshop` (the shop itself and joints), `service:weedsho
 
 ## 1.7.2: helicopter tours
 rsg-helitours uses `shop:helitours` (the company itself), `service:helitours_upgrade`, `service:helitours` (a tour booked by a player), `refund:helitours`, `business:helitours` (into and out of the safe) and `job:helitours` (flown tours, in the automatic balance at $900 an hour).
+
+## 1.7.3: armoured van and medicine courier jobs
+rsg-armouredvan (`job:armouredvan`) and rsg-medcourier (`job:medcourier`) are in the automatic balance, both at $900 an hour. Their pay uses the fare multiplier. The wages are `armouredvan` and `medcourier` in `Config.Payroll.Wages`: 25, 35 and 50, like the other delivery jobs.
