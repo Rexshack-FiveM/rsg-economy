@@ -207,3 +207,6 @@ rsg-smuggling pays `crime:smuggling` for weapons sold to the buyer. It is in the
 
 ## 1.7.5: races
 Documentation only. rsg-races moves the entry fees of the racers to the winners as `transfer:race`, and pays fees back as `transfer:race_back`. No money is made or lost, so both are neutral and races are not in the automatic balance.
+
+## 1.7.6: car meet
+Documentation only. rsg-carmeet takes the membership as `service:carmeet` (given back as `refund:carmeet`), and pays the car of the night as `prize:carmeet`: $1,500 with the fare multiplier, at most once in 20 hours for each character. The stakes of one-on-one races are `transfer:carmeet` and `transfer:carmeet_back`, which are neutral. The prize is not a job, so it is not in the automatic balance.
