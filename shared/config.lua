@@ -140,6 +140,7 @@ Config.Auto = {
         ['rsg-storerobbery'] = { reason = 'crime:storerobbery', minutes = 30, target = 1200 },
         ['rsg-cartheft'] = { reason = 'crime:cartheft', minutes = 40, target = 1200 },
         ['rsg-getaway'] = { reason = 'crime:getaway', minutes = 20, target = 1200 },
+        ['rsg-smuggling'] = { reason = 'crime:smuggling', minutes = 40, target = 8500 }, -- before the $2,000 to $8,000 the drop itself costs
         ['rsg-chopshop'] = { reason = 'crime:chopshop', minutes = 15, target = 1200 },
         ['rsg-stashhouse'] = { reason = 'crime:stashhouse', minutes = 40, target = 1200 },
         ['rsg-securityvan'] = { reason = 'crime:securityvan', minutes = 40, target = 1500 },

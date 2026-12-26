@@ -201,3 +201,9 @@ rsg-helitours uses `shop:helitours` (the company itself), `service:helitours_upg
 
 ## 1.7.3: armoured van and medicine courier jobs
 rsg-armouredvan (`job:armouredvan`) and rsg-medcourier (`job:medcourier`) are in the automatic balance, both at $900 an hour. Their pay uses the fare multiplier. The wages are `armouredvan` and `medcourier` in `Config.Payroll.Wages`: 25, 35 and 50, like the other delivery jobs.
+
+## 1.7.4: weapon smuggling
+rsg-smuggling pays `crime:smuggling` for weapons sold to the buyer. It is in the automatic balance at $8,500 an hour with 40 minutes for each sale. That is before costs: the drop itself costs the player $2,000 to $8,000 (`shop:smuggling`, paid back as `refund:smuggling`), which leaves about $2,100 to $5,500 an hour, and a character can do it once a day. Whoever sells the weapons one by one makes the payments look small; keep that in mind before accepting a suggestion. An officer who seizes a crate is paid as `job:police`.
+
+## 1.7.5: races
+Documentation only. rsg-races moves the entry fees of the racers to the winners as `transfer:race`, and pays fees back as `transfer:race_back`. No money is made or lost, so both are neutral and races are not in the automatic balance.
