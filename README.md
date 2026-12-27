@@ -160,3 +160,6 @@ Documentation only. rsg-races moves the entry fees of the racers to the winners 
 
 ## 1.7.6: car meet
 Documentation only. rsg-carmeet takes the membership as `service:carmeet` (given back as `refund:carmeet`), and pays the car of the night as `prize:carmeet`: $1,500 with the fare multiplier, at most once in 20 hours for each character. The stakes of one-on-one races are `transfer:carmeet` and `transfer:carmeet_back`, which are neutral. The prize is not a job, so it is not in the automatic balance.
+
+## 1.7.8: darts
+Documentation only. rsg-darts moves the bet of the loser to the winner as `transfer:darts`, and gives bets back as `transfer:darts_back`. No money is made or lost, so both are neutral and darts are not in the automatic balance.

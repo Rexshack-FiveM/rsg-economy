@@ -213,3 +213,6 @@ Documentation only. rsg-carmeet takes the membership as `service:carmeet` (given
 
 ## 1.7.7: custom number plates
 Documentation only. In rsg-mechanic the owner of a car pays `service:plate` ($1,000 with the service multiplier and tax, paid back as `refund:plate`). The mechanic gets 40% of it as `job:mechanic`; the rest leaves the economy.
+
+## 1.7.8: darts
+Documentation only. rsg-darts moves the bet of the loser to the winner as `transfer:darts`, and gives bets back as `transfer:darts_back`. No money is made or lost, so both are neutral and darts are not in the automatic balance.
