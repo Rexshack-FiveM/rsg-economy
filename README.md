@@ -33,6 +33,10 @@ Documentation only. rsg-garages uses the service multiplier and tax: `service:ga
 ## 1.4.8: security cameras
 Documentation only. Repairing a private camera of rsg-cctv is `service:cctv_repair` (service multiplier and tax). The camera itself is sold by YouTool (`shop:tools`).
 
+## 1.7.10: vending machines
+Documentation only. rsg-vending sells drinks and snacks as `shop:vending`, with the shop price, demand and sales tax, given back as `refund:vending`. It pays nothing to players, so it is not in the automatic balance.
+
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
