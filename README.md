@@ -36,6 +36,9 @@ Documentation only. Repairing a private camera of rsg-cctv is `service:cctv_repa
 ## 1.7.10: vending machines
 Documentation only. rsg-vending sells drinks and snacks as `shop:vending`, with the shop price, demand and sales tax, given back as `refund:vending`. It pays nothing to players, so it is not in the automatic balance.
 
+## 1.7.11: storage units
+The stored money in the panel includes the bids of rsg-storage. Rent of a unit is `service:storage` (service price and tax). Bids are `transfer:storage_bid` and `transfer:storage_back`, both neutral; the winning bid leaves the economy as `service:storage_auction`. It pays nothing to players, so it is not in the automatic balance.
+
 
 ## Support
 - https://buymeacoffee.com/rexshack

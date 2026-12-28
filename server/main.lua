@@ -249,6 +249,7 @@ end)
 -- somebody to come online, cash in stashes, trunks and houses, and dirty money wherever it is. The tables belong to other resources, so only those that exist are read.
 local HELD = {
     rsg_banking_accounts = 'savings', rsg_banking_company = 'balance', rsg_banking_banks = 'vault', rsg_banking_pending = 'amount', rsg_housing_payouts = 'amount', rsg_gangs = 'bank', rsg_carwash_batches = 'back',
+    rsg_storage_units = 'bid', rsg_storage_refunds = 'amount',
 }
 local function heldNow()
     local names, marks = {}, {}
