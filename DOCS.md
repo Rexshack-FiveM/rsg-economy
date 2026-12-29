@@ -226,3 +226,6 @@ Documentation only. rsg-darts moves the bet of the loser to the winner as `trans
 
 ## 1.7.9: golf
 Documentation only. rsg-golf moves the bets of a round to the winner as `transfer:golf`, and gives bets back as `transfer:golf_back`; both are neutral. The green fee is `service:golf`, with the service price and tax, given back as `refund:golf` when a round cannot start. Golf pays nothing, so it is not in the automatic balance.
+
+## 1.7.12: shooting range
+Documentation only. rsg-range moves the bets of a match to the winner as `transfer:range`, and gives bets back as `transfer:range_back`; both are neutral. The range pays nothing and costs nothing, so it is not in the automatic balance. The weapon licence is still `service:weapon_licence` of rsg-weaponplant.
