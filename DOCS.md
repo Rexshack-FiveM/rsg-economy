@@ -232,3 +232,6 @@ Documentation only. rsg-range moves the bets of a match to the winner as `transf
 
 ## 1.7.13: arcades
 Documentation only. rsg-arcade uses `shop:arcade` (an arcade or a cabinet), `service:arcade` (playing a machine), `service:arcade_decor` (another floor or wall painting), `refund:arcade` (selling an arcade or a cabinet) and `business:arcade` (out of the safe, and the pay for a repair). It has no job pay, so it is not in the automatic balance.
+
+## 1.7.14: cars between players
+Documentation only. rsg-dealership 1.17.0 lets players sell a car to each other. The price moves as `transfer:vehicle_out` and `transfer:vehicle_in` (`transfer:vehicle_back` when a sale fails), all neutral. A buyer who pays from the bank also pays the normal `fee:transfer`, given back as `refund:transfer` when the sale fails. No money is made, so it is not in the automatic balance.
