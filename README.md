@@ -176,3 +176,6 @@ Documentation only. rsg-golf moves the bets of a round to the winner as `transfe
 
 ## 1.7.12: shooting range
 Documentation only. rsg-range moves the bets of a match to the winner as `transfer:range`, and gives bets back as `transfer:range_back`; both are neutral. The range pays nothing and costs nothing, so it is not in the automatic balance. The weapon licence is still `service:weapon_licence` of rsg-weaponplant.
+
+## 1.7.13: arcades
+Documentation only. rsg-arcade uses `shop:arcade` (an arcade or a cabinet), `service:arcade` (playing a machine), `service:arcade_decor` (another floor or wall painting), `refund:arcade` (selling an arcade or a cabinet) and `business:arcade` (out of the safe, and the pay for a repair). It has no job pay, so it is not in the automatic balance.
