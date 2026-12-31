@@ -182,3 +182,6 @@ Documentation only. rsg-arcade uses `shop:arcade` (an arcade or a cabinet), `ser
 
 ## 1.7.14: cars between players
 Documentation only. rsg-dealership 1.17.0 lets players sell a car to each other. The price moves as `transfer:vehicle_out` and `transfer:vehicle_in` (`transfer:vehicle_back` when a sale fails), all neutral. A buyer who pays from the bank also pays the normal `fee:transfer`, given back as `refund:transfer` when the sale fails. No money is made, so it is not in the automatic balance.
+
+## License
+Copyright (C) 2026 RexShack. Released under the [GNU General Public License v3.0](LICENSE) (GPLv3).
