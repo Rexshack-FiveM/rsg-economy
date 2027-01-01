@@ -235,3 +235,6 @@ Documentation only. rsg-arcade uses `shop:arcade` (an arcade or a cabinet), `ser
 
 ## 1.7.14: cars between players
 Documentation only. rsg-dealership 1.17.0 lets players sell a car to each other. The price moves as `transfer:vehicle_out` and `transfer:vehicle_in` (`transfer:vehicle_back` when a sale fails), all neutral. A buyer who pays from the bank also pays the normal `fee:transfer`, given back as `refund:transfer` when the sale fails. No money is made, so it is not in the automatic balance.
+
+## 1.7.15: outdoor weed
+Documentation only. rsg-outdoorweed pays nothing itself: its harvest is `weed_bag`, sold to street dealers (`crime:streetdealer`) and the weed shop (`crime:weedshop`). Seeds, plant food and watering cans are sold by rsg-inventory as `shop:weedseeds`. It is not in the automatic balance.
