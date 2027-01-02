@@ -47,6 +47,7 @@ Config.Payroll = {
         forklift = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from loaded vans (rsg-forklift)
         armouredvan = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from deliveries (rsg-armouredvan)
         medcourier = { [0] = 25, [1] = 35, [2] = 50 }, -- couriers earn most of their money from deliveries (rsg-medcourier)
+        bountyhunter = { [0] = 25, [1] = 35, [2] = 50 }, -- hunters earn most of their money from contracts (rsg-bounty)
         tow = { [0] = 25, [1] = 35, [2] = 50 }, -- drivers earn most of their money from towing (rsg-tow)
         salvage = { [0] = 25, [1] = 35, [2] = 50 }, -- divers earn most of their money from salvage (rsg-salvage)
         garbage = { [0] = 25, [1] = 35, [2] = 50 }, -- collectors earn most of their money from rounds (rsg-garbage)
@@ -123,6 +124,7 @@ Config.Auto = {
         ['rsg-forklift'] = { reason = 'job:forklift', minutes = 7, target = 900 },
         ['rsg-armouredvan'] = { reason = 'job:armouredvan', minutes = 6, target = 900 },
         ['rsg-medcourier'] = { reason = 'job:medcourier', minutes = 17, target = 900 },
+        ['rsg-bounty'] = { reason = 'job:bounty', minutes = 14, target = 900 },
         ['rsg-carwash'] = { reason = 'job:carwash', minutes = 9, target = 900 },
         ['rsg-weedshop'] = { reason = 'job:weedshop', minutes = 10, target = 900 },
         ['rsg-helitours'] = { reason = 'job:helitours', minutes = 8, target = 900 },
@@ -138,6 +140,7 @@ Config.Auto = {
         ['rsg-fishing'] = { reason = 'job:fishing', minutes = 30, target = 900 },
         ['rsg-streetdealer'] = { reason = 'crime:streetdealer', minutes = 30, target = 1200 },
         ['rsg-storerobbery'] = { reason = 'crime:storerobbery', minutes = 30, target = 1200 },
+        ['rsg-atmrobbery'] = { reason = 'crime:atmrobbery', minutes = 35, target = 1200 },
         ['rsg-cartheft'] = { reason = 'crime:cartheft', minutes = 40, target = 1200 },
         ['rsg-getaway'] = { reason = 'crime:getaway', minutes = 20, target = 1200 },
         ['rsg-smuggling'] = { reason = 'crime:smuggling', minutes = 40, target = 8500 }, -- before the $2,000 to $8,000 the drop itself costs

@@ -238,3 +238,9 @@ Documentation only. rsg-dealership 1.17.0 lets players sell a car to each other.
 
 ## 1.7.15: outdoor weed
 Documentation only. rsg-outdoorweed pays nothing itself: its harvest is `weed_bag`, sold to street dealers (`crime:streetdealer`) and the weed shop (`crime:weedshop`). Seeds, plant food and watering cans are sold by rsg-inventory as `shop:weedseeds`. It is not in the automatic balance.
+
+## 1.7.16: ATM robberies
+rsg-atmrobbery is in the automatic balance (`crime:atmrobbery`, $1,200 an hour). Each player is paid once per robbery, for all the cassettes they took.
+
+## 1.7.17: bounty hunting job
+rsg-bounty (`job:bounty`) is in the automatic balance at $900 an hour. Its pay uses the fare multiplier. The wage is `bountyhunter` in `Config.Payroll.Wages`: 25, 35 and 50, like the delivery jobs.
